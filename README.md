@@ -1,39 +1,122 @@
-# API Migration Agent
+<div align="center">
 
-**Migration Studio helps Python developers trace an OpenAPI change to a specific HTTP request, review a proposed patch and check it before touching their repository.**
+# Migration Studio
 
-[Run locally](#run-locally) · [Try two examples](#try-two-examples) · [What you approve](#what-you-approve) · [How it works](#how-it-works) · [Results](#results) · [Project map](#project-map)
+**Follow the API change. Review the right patch.**
 
-Python 3.12+ · OpenAPI 3.0 JSON · Local browser UI · No model key required
+Find which Python requests an API change affects, understand the proposed fix, and verify it before applying it.
 
-## One rename, two matching keys
+[**Open the live site**](https://migration-studio-invoice-9723b.sananthkumar3.chatgpt.site/) · [**Demo materials**](https://drive.google.com/drive/folders/12dCsjhMhFW0MijZ6jhHYbKdj2ZbLk9Ez?usp=sharing) · [How it works](#how-it-works) · [Run locally](#run-locally) · [Documentation](#more)
 
-The invoice API now expects `customer_display_name`. A search for the old key finds two matches in `payloads.py`.
+Try the guided invoice example — no account or model key required.
 
-```python
-def build_payload(name, amount):
-    return {"customer_name": name, "amount": amount}
+<br />
 
-def unrelated_metadata():
-    return {"customer_name": "internal label"}
-```
+<img src="migration-studio/docs/images/review.png" alt="Migration Studio showing the invoice patch, review controls and candidate checks" width="860" />
 
-Only the first dictionary feeds the invoice request. Editing every match would also change an internal label. Editing the shared helper could affect its other callers.
+</div>
 
-Studio follows the call to the helper. Once you confirm the meaning of the rename, it proposes this change in **client.py** for `POST /invoices`.
+---
 
-```diff
--        response = client.post("/invoices", json=build_payload(name, amount))
-+        response = client.post("/invoices", json={'customer_display_name': name, 'amount': amount})
-```
+## The problem
 
-The amount stays intact. The helper and metadata stay untouched. The trade-off is a duplicated dictionary at this call site. This rewrite is limited to simple helpers whose inputs and output the analyzer can trace.
+An API provider releases a new version. Your application still sends the old fields, reads the old response shape, or calls an endpoint that has moved. Before upgrading, someone has to find every affected request and decide how its behavior should change.
 
-![Review of the invoice patch in client.py with the candidate checks beside the diff](migration-studio/docs/images/review.png)
+Searching for the old field name only gets you part of the way:
+
+- The same key can appear in both an HTTP request and unrelated internal data.
+- A shared helper can build payloads for several callers.
+- A renamed identifier can refer to a different business entity.
+- A decimal amount can become an integer measured in cents.
+- A newly required value may have no equivalent in the existing application.
+
+Changing every match can break working code. Updating only the obvious match can miss an indirect caller. A plausible patch still needs evidence that it preserves the behavior the application expects.
+
+## What Migration Studio does for you
+
+- **Compares your API contracts.** Supply the current and replacement OpenAPI JSON files alongside the Python client and relevant helpers.
+- **Locates affected requests.** The analyzer follows supported HTTP calls, local payloads and simple shared helpers to show where a contract change reaches the code.
+- **Shows the evidence.** Inspect the operation, changed fields, source locations and proposed diff before making a decision.
+- **Prepares bounded patches.** Confirm the field meaning or explicitly map a response path and conversion. Unsupported changes remain available for manual review.
+- **Checks the proposed change.** Inspect static validation, try paired JSON response examples, or authorize maintained application tests in qualified Linux isolation.
+- **Exports work for code review.** Download the patch, review decisions and activity trace. You decide when to apply the patch to your repository.
+
+## Why this approach works
+
+- **A matching word has context.** The analyzer checks how a value reaches a request before proposing an edit.
+- **The change stays visible.** Review the complete diff and the evidence supporting each supported transformation.
+- **Business meaning stays with you.** You confirm whether two fields mean the same thing and where a new required value should come from.
+- **Ambiguity has an explicit outcome.** Missing values, uncertain targets and unsupported data flow require developer investigation.
+- **Approval belongs to a specific patch.** Changing the candidate, mapping or saved test plan requires a fresh review.
+- **Test execution needs its own permission.** Approving the patch does not start application tests.
+- **Your original source is preserved.** Candidates and verification snapshots are separate. Exporting a patch leaves applying it to your normal review process.
+
+## Responsible AI by design
+
+- **Rules establish the edit boundary.** Contract comparison, source tracing and patch validation run locally without a model key.
+- **AI assistance is optional.** Configured providers can suggest a proposal or mapping advice. Each request requires consent for the data being shared.
+- **Inspect before sharing.** The local app's mapping advisor includes a preview of the field names, JSON paths, types and required flags it would send. Previewing makes no model request.
+- **Model suggestions are checked.** Unsupported fields, conversions and incompatible response mappings are rejected.
+- **People authorize changes.** A model suggestion cannot approve a mapping, approve a patch or authorize test execution.
+- **Failure preserves the review path.** If a provider fails, continue with the contract evidence and manual review.
+
+The Adaption SDK, synthetic training pipeline and evaluation tools are implemented. Their integration checks use simulated responses. Live Adaption training and an OxCode-authored commit have not been completed. [Optional model workflows](migration-studio/docs/ADAPTION.md)
+
+## How it works
+
+1. **Upload** the two API contracts and the relevant Python files.
+2. **Review** the findings, source evidence and affected call sites. Investigate unresolved uses.
+3. **Confirm** the intended field meaning or supply an explicit response mapping.
+4. **Approve** the exact patch and any maintained test plan after inspecting them.
+5. **Verify** with the available checks. Separately authorize application tests when using qualified Linux isolation.
+6. **Export** the patch and its review record for your normal code review process.
+
+### What you approve
+
+| Studio handles | You decide |
+| --- | --- |
+| Contract comparison and supported source tracing | Which project files and contracts to analyze |
+| Candidate field and response mappings | Business equivalence, units and missing values |
+| Optional model requests | Whether the disclosed data may be shared |
+| Patch generation and static validation | Whether to approve the exact diff and test plan |
+| Execution of an authorized test plan | Whether to run it and whether its coverage is sufficient |
+| Patch and evidence downloads | Whether to apply, merge or deploy the change |
+
+### Explore the affected code
+
+<img src="migration-studio/docs/images/impact.png" alt="Invoice impact map connecting client.py to payloads.py, with source evidence in the sidebar" width="860" />
+
+The optional Codebase Explorer represents files as buildings and displays detected relationships between them. Select a file to inspect its purpose, source and links. A red building identifies a directly affected area. Connected files give you places to investigate.
+
+The live browser workspace includes larger package maps, including Django. Static relationships cannot establish every runtime dependency. [Explorer guide](migration-studio/EXPLORER.md)
+
+## Try two examples
+
+**A rename with an unrelated match.** Load the shared invoice helper example. Both the request builder and internal metadata contain `customer_name`. Confirm the proposed `customer_display_name` mapping and inspect the edit in `client.py`. The shared helper, unrelated metadata and amount should remain unchanged.
+
+**A required value without a source.** Load the customer example that adds `region`. The client supplies only `user_id`. Expect a manual finding and no automatic patch. A developer must decide which region is valid.
+
+[Step-by-step demo](migration-studio/docs/DEMO.md) · [Example inputs](migration-studio/examples/README.md) · [Offline walkthrough](review/index.html)
+
+## Results
+
+The synthetic benchmark contains eight cases with an expected patch and ten cases that require manual review.
+
+| Strategy | Exact patches out of 8 | Manual cases unchanged out of 10 | Cases with unrelated edits out of 18 |
+| --- | ---: | ---: | ---: |
+| Informed global text replacement | 1 | 1 | 16 |
+| Archived 1.1 engine | 3 | 8 | 3 |
+| Current engine | **8** | **10** | **0** |
+
+The current engine also flagged all ten manual cases. These authored cases measure decisions on the supplied inputs. They do not establish accuracy across arbitrary repositories.
+
+In the recorded invoice comparison, the original passed **1 of 4** maintained checks and the candidate passed **4 of 4**. The consolidation checks also passed **216 Studio Python tests**, **215 earlier-controller Python tests**, **37 reference contract tests** and **12 Studio DOM interaction checks**. Browser workflows were checked at desktop, tablet and phone widths.
+
+[Recorded invoice comparison](migration-studio/evidence/v1-6-shared-helper-review.json) · [Benchmark methodology](migration-studio/docs/BENCHMARKS.md) · [Consolidated checks](migration-studio/docs/RELEASE_CHECKS.md)
 
 ## Run locally
 
-For this branch, including Codebase Explorer, use Python 3.12 or newer. The app includes its runtime dependencies. From a terminal with Git installed, run
+Use Python 3.12 or newer for Migration Studio. The core app requires no model account.
 
 ```bash
 git clone --branch feature/adaption-migration-review --single-branch https://github.com/AnanthKumar1810/api-migration-agent.git
@@ -41,127 +124,33 @@ cd api-migration-agent/migration-studio
 python server.py --open --port 0
 ```
 
-On Windows you can substitute `py -3.12` for `python`. If the browser stays closed, open the printed `http://127.0.0.1` address including its port. Press Ctrl+C to stop the server.
+On Windows, use `py -3.12` in place of `python`. Open the printed `http://127.0.0.1` address if the browser does not open automatically.
 
-**Windows without Python** — Download the [packaged 1.6 release](downloads/API_Migration_Agent_1_6_Windows.zip), extract it and run `Start.cmd`. That package predates the explorer. Use the source commands above for the screens shown here.
-
-No Linux setup is needed to analyze files, inspect a diff or explore dependencies. Running custom application tests requires qualified Linux isolation. [Setup and troubleshooting](migration-studio/README.md)
-
-## Optional mapping advice
-
-[Configure Adaption, train a reviewer and compare results](migration-studio/docs/ADAPTION.md) · [Run the OxCode development task](migration-studio/docs/ADAPTION.md#use-oxcode-for-a-development-task)
-
-You can inspect the proposed model input without an account. After analysis, open **View contract and source evidence → Preview shared fields**. Studio shows the current and replacement fields side by side. Expand **Exact metadata JSON** to inspect every field the reviewer would receive. This preview stays on your computer.
-
-With a model configured, the preview is under **Get mapping advice**. You authorize one request for selected contract metadata. Studio checks suggestions against the current finding. For a nested response you can copy a suggestion into a draft, check its units and explain the business rule yourself. You still control every mapping, patch approval and test run.
-
-## Try two examples
-
-For a quick walkthrough, open [review/index.html](review/index.html) in a browser after cloning. Switch between a reviewed invoice rename and a missing business value. This offline guide uses recorded examples. Launch Studio with the command above to run the analysis and tests yourself.
-
-### 1. Prepare the invoice patch
-
-1. In **Project files**, open **Try a guided example → Shared payload helper**. Select **Analyze changes**.
-2. In **Changes**, select the invoice finding. Inspect the contract and the link between `client.py` and `payloads.py`. Confirm the field mapping only after reviewing its meaning.
-3. Choose **Prepare candidate patch**. In **Review**, compare the diff with the example above. Only `client.py` should change. You can stop here without executing any project code.
-4. For an isolated comparison, inspect the supplied tests, save the reviewed plan, check isolation and approve the exact patch. Separately authorize the run. The [recorded invoice run](migration-studio/evidence/v1-6-shared-helper-review.json) passed **1 of 4** checks before the change and **4 of 4** afterward.
-5. In **Export**, download the patch, review JSON and activity trace. Inspect the patch in your normal code review process. Studio never writes it into the original repository.
-
-### 2. See where automation stops
-
-Start a new migration. From [this customer example](migration-studio/examples/new-required-field-without-value), choose `old-api.json`, `new-api.json` and `client.py` in their corresponding fields. Analyze the change.
-
-The new contract requires `region`. The request has only `user_id`. A developer needs to decide where the region comes from. Expect a finding and **no automatic patch**.
-
-[Browse all examples and expected decisions](migration-studio/examples/README.md) · [Reproduce the two demonstrations](migration-studio/docs/DEMO.md)
-
-## What you approve
-
-Once you select **Analyze changes**, the agent compares the contracts, finds affected Python calls and shows the evidence. You can inspect the findings and dependency map without approving any edits.
-
-| What the agent does | What you decide |
-| --- | --- |
-| Suggests a possible rename, such as `customer_name` → `customer_display_name`. | **Confirm the meaning** before it prepares a patch. If a required value is missing, such as `region`, the agent leaves the code unchanged for manual review. |
-| Offers an optional AI-assisted proposal. | **Allow sharing** the selected code and finding before the request is sent. You can continue with the rules engine alone. |
-| Prepares a diff and checks which lines changed. | **Approve or reject the exact patch.** For custom tests, review and save the test plan first. Your approval covers that patch and plan together. |
-| Checks that the approved version is still current. | **Confirm the run separately.** Approving the patch does not start tests. Changing the patch, mapping or test plan requires fresh approval. |
-| Makes the patch and review evidence available for download. | **You decide whether to apply it.** The agent never writes to your original repository, merges a change or deploys it. |
-
-## How it works
-
-```mermaid
-flowchart TD
-    A["Old and new OpenAPI contracts"] --> C["Compare operations and fields"]
-    B["Python source snapshot"] --> D["Trace requests and helpers"]
-    C --> E{"Supported change with enough evidence?"}
-    D --> E
-    E -->|No| F["Report for manual review"]
-    E -->|Yes| G["Developer confirms the mapping"]
-    G --> H["Build and validate the exact diff"]
-    H --> I{"Approve patch and test plan?"}
-    I -->|Revise| G
-    I -->|Approve| J["Run authorized checks"]
-    J --> K["Export patch and scoped results"]
-```
-
-### Explore the code behind a finding
-
-![Invoice impact map with client.py selected and linked to payloads.py](migration-studio/docs/images/impact.png)
-
-Open **Explore codebase** to follow imports and callers, inspect source or compare proposed links. In this view the red building marks the directly affected request. A connection is a reason to inspect a file, not permission to change it. [Explorer controls and limitations](migration-studio/EXPLORER.md)
-
-### Bring your own project
-
-Select two OpenAPI 3.0 JSON contracts and a focused Python folder of at most **30 files and 256 KB**. Keep relative imports and relevant helpers together. Exclude credentials and virtual environments. Supply maintained tests separately.
-
-| Change | Supported scope |
-| --- | --- |
-| Request or query key | Compatible primitive fields in direct calls, simple local dictionaries and certain shared helpers |
-| Endpoint and transport | A unique operation ID with matching fields and explicit origins for GET query to POST JSON |
-| Response shape or units | Explicit required primitive paths with identity or integer cents divided by 100 |
-| Unknown business values, ambiguous targets or complex data flow | Manual investigation. An empty findings list does not establish compatibility. |
-
-See the [support matrix](migration-studio/SUPPORT.md) for exact restrictions.
-
-## Results
-
-[Consolidated test results and branch history](migration-studio/docs/RELEASE_CHECKS.md)
-
-The [18 authored cases](migration-studio/benchmarks/architecture_cases.py) exercise two decisions. Eight have a precise expected patch. Ten should be left unchanged for review.
-
-| Strategy | Exact patches / 8 | Manual cases unchanged / 10 | Cases with unrelated edits / 18 |
-| --- | ---: | ---: | ---: |
-| Informed global text replacement | 1 | 1 | 16 |
-| Archived 1.1 engine | 3 | 8 | 3 |
-| Current engine | **8** | **10** | **0** |
-
-The current engine also flagged all ten manual cases. These controlled examples measure edit decisions. They do not estimate accuracy on arbitrary repositories or test a live model.
-
-From `migration-studio/`, reproduce the comparison without replacing the archived report and run focused regression tests.
+To repeat the Studio tests and benchmark, run from `migration-studio/` in a disposable checkout on a qualified Linux host:
 
 ```bash
+python -m unittest discover -v
 python benchmark_architecture.py --output benchmark-local.json
-python -m unittest tests_engine tests_explorer tests_benchmark
 ```
 
-[Recorded comparison](migration-studio/evidence/architecture-benchmark.json) · [How to interpret and reproduce results](migration-studio/docs/BENCHMARKS.md)
+[Setup and troubleshooting](migration-studio/README.md) · [Browser checks](migration-studio/ui-tests/README.md)
 
-## Verification and privacy
+## Scope
 
-- **Static checks** parse and compile the candidate. **Paired JSON examples** exercise a selected response mapping. Neither runs the application.
-- **Custom execution** compares original and candidate snapshots against separate developer-supplied unittest files. It requires qualified Linux x86-64 or WSL2 Ubuntu with Python and bubblewrap. If qualification fails, execution is blocked. No fallback runs uploaded code directly on the host.
-- **Local state** includes source and review material under `migration-studio/.state/` by default. Treat this directory and exports as sensitive. An optional provider request can send code outside your machine. Review [data handling and isolation](migration-studio/SECURITY.md) before enabling model assistance.
-- **Coverage** depends on your assertions. Passing the selected tests does not establish live API compatibility or production readiness.
+Migration Studio supports a bounded subset of **OpenAPI 3.0 JSON** and **Python requests/HTTPX** patterns. Each migration accepts up to **30 source files and 256 KB**. Automatic edits cover supported primitive field renames, certain operation moves and explicit required response mappings using identity or integer cents divided by 100.
 
-## Project map
+Complex data flow, optional response defaults and unknown business values need manual work. An empty findings list does not prove compatibility.
 
-| If you want to… | Start here |
-| --- | --- |
-| Install Studio or run maintained tests | [Operator guide](migration-studio/README.md) |
-| Understand the HTTP server, approvals and persistence | [Architecture](migration-studio/ARCHITECTURE.md) · [server.py](migration-studio/server.py) |
-| Follow analysis through validation | [engine.py](migration-studio/engine.py) · [shared_payloads.py](migration-studio/shared_payloads.py) · [candidate_validation.py](migration-studio/candidate_validation.py) |
-| Work on the interface or graph | [Browser UI](migration-studio/static/) · [Graph extraction](migration-studio/explorer.py) · [UI checks](migration-studio/ui-tests/README.md) |
-| Investigate verification | [Isolation code](migration-studio/isolated_verification.py) · [Evidence](migration-studio/evidence/) |
-| Navigate earlier versions and the original CLI | [Documentation index](docs/README.md) |
+The public site runs Python in your browser and offers static and JSON example checks. Running uploaded application tests requires the local app with qualified **Linux x86-64 or WSL2 Ubuntu**, Python and bubblewrap. If isolation cannot be qualified, execution is blocked.
 
-The maintained browser application lives in **migration-studio/**. Root-level phase guides, the separate CLI and prior release archives document earlier work.
+Local runs save source and review material under `migration-studio/.state/`. Keep that directory and exports private. Optional model requests have separate data disclosures. Native Windows execution and real-user pilot qualification remain incomplete.
+
+## More
+
+[Architecture](migration-studio/ARCHITECTURE.md) · [Supported patterns](migration-studio/SUPPORT.md) · [Security and privacy](migration-studio/SECURITY.md) · [Approval and execution guide](migration-studio/README.md) · [Model setup](migration-studio/docs/ADAPTION.md) · [Documentation index](docs/README.md)
+
+### Project map
+
+The maintained local application is in **migration-studio/**. Start with [engine.py](migration-studio/engine.py) for analysis, [server.py](migration-studio/server.py) for the approval workflow, [static/](migration-studio/static/) for the interface and [explorer.py](migration-studio/explorer.py) for file relationships.
+
+Root-level phase guides, the earlier CLI and release archives document previous versions. The packaged Windows 1.6 download predates Codebase Explorer. Use the branch source for the features described here.
