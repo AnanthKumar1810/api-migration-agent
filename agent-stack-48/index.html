@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>API Migrant · Migration evidence</title>
+<title>API Migrant · Migration Studio</title>
 <style>
 * {box-sizing:border-box}
 :root{--ink:#162e3a;--blue:#3259c9;--muted:#546474;--border:#d8e0e6;--green:#0c7058;--pale:#edf7f3}
@@ -64,10 +64,70 @@ footer{padding:18px 0;font-size:14px;color:var(--muted)}
 [hidden]{display:none!important}
 @media(max-width:860px){.panels{grid-template-columns:1fr}#own{margin:0}.files{display:grid}.pad,.upload{padding:18px}.tabs button{flex:auto}nav{padding:10px 0}main{padding-top:22px}.stats{flex-wrap:wrap}.stats div{min-width:90px}}
 </style>
-</head>
-<body>
-<header><nav><strong><span class="mark" aria-hidden="true">↳</span>API Migrant</strong><a href="https://github.com/AnanthKumar1810/api-migration-agent/tree/agent-stack-48/agent-stack-48" target="_blank" rel="noopener noreferrer">MCP setup &amp; source ↗</a></nav></header>
-<main>
+<style>
+:root{color-scheme:dark;--ink:#edf4ff;--muted:#a4b6ce;--border:#29374c;--blue:#69e5ce;--green:#61e2bc;--pale:#113834}
+body{background:#090f1b;font:14px/1.5 Inter,system-ui,sans-serif;color:var(--ink)}
+aside{position:fixed;inset:0 auto 0 0;width:215px;background:#0d1626;border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 15px;gap:5px;overflow:auto}
+.brand{font-size:20px;letter-spacing:-.7px;font-weight:720;display:flex;align-items:center;gap:10px;padding:0 8px 22px}
+aside a,aside button{background:none;border:0;color:#aebed4;text-align:left;display:flex;align-items:center;gap:11px;padding:11px;font-size:14px;font-weight:500;text-decoration:none;border-radius:7px}
+aside a:hover,aside button:hover,aside a.active{background:#17353e;color:#7af1d8}
+aside small,.ey{color:#8ca1bc;letter-spacing:1.45px;font-size:10.5px;font-weight:700;text-transform:uppercase}
+aside small{margin:18px 10px 6px}
+aside svg{width:18px;height:18px;flex:none}
+.space{flex:1}
+#shell{margin-left:215px}
+#top{height:62px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding:0 28px;color:#92a8c4;font-size:13px}
+#top b{color:#cdd9ec}#top span{color:#68ddc8}
+main{width:auto;max-width:1750px;padding:24px 28px;margin:auto}
+h1{font-size:clamp(26px,2.3vw,40px);letter-spacing:-1.1px;margin:0 0 5px;line-height:1.24}
+h2{font-size:18px;letter-spacing:-.35px;margin:6px 0 10px}p{color:var(--muted);margin:6px 0 14px;max-width:78ch}
+button,select,input,.go{border-radius:7px;border:1px solid #33445d;background:#142136;color:#dce7f8;font:inherit;font-size:13px;padding:9px 12px;cursor:pointer;max-width:100%;min-width:0}
+input{cursor:text}button:hover,.go:hover{border-color:#58c6ba;background:#21374b}
+button[aria-pressed=true],.tabs button[aria-pressed=true]{background:#143c40;border-color:#337974;color:#77f1d4}
+.go,button.primary{background:#6be4c7;color:#071b1a;font-weight:700;text-decoration:none;display:inline-block;text-align:center;border:0}
+.go:hover,button.primary:hover{background:#97f3db;color:#081422}
+a{color:var(--blue)}.intro,.tools,.strip,.legend{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.intro{justify-content:space-between;margin-bottom:16px}.intro p{margin-bottom:0}
+#board,section,.upload{background:#101b2c;border:1px solid var(--border);border-radius:13px;overflow:hidden;box-shadow:none}
+#board{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,25%,370px)}
+#view{min-width:0;position:relative;background:radial-gradient(ellipse at 52% 40%,#172f46,#0b1525 75%)}
+.tools,.legend{padding:13px 16px;gap:7px}.tools{border-bottom:1px solid #23344a;background:#101b2c}.tools button{padding:7px 11px}
+#scene{height:clamp(390px,54vh,790px);position:relative}canvas{width:100%;height:100%;touch-action:none;cursor:grab;display:block}canvas:active{cursor:grabbing}
+#hint{position:absolute;left:16px;top:14px;color:#9fb3ce;font-size:12px;pointer-events:none}
+#zoom{display:flex;position:absolute;right:14px;bottom:14px;gap:4px}#zoom button{padding:5px 10px}
+.legend{color:#adbed3;font-size:12px;gap:16px;border-top:1px solid #23344a}.legend i{width:9px;height:9px;display:inline-block;border-radius:3px;margin-right:5px}
+#ins{min-width:0;border-left:1px solid var(--border);padding:20px;overflow-wrap:anywhere}
+#ins h2{font:600 17px/1.45 ui-monospace,monospace;margin:10px 0;color:#fcad91}
+#ins input,#ins select{width:100%;margin:0 0 8px}#ins .go{width:100%;margin-top:14px}
+#rel{max-height:155px;overflow:auto;margin:8px 0}#rel button{display:block;width:100%;border:0;background:transparent;border-radius:0;border-bottom:1px solid var(--border);padding:8px 0;text-align:left;color:#cae1f5;font:12px/1.5 monospace;overflow-wrap:anywhere}#rel button:hover{color:var(--blue)}
+#context{padding:18px 0 4px;color:#ccdaec}#context b{color:var(--blue)}
+section,.pad,.upload,.stats div,details pre, .tabs button:not([aria-pressed=true]),#decision{background:#101b2c;color:#dae6f5}
+#decision[data-state]{background:#183142;color:white}#decision[data-state=invalid_evidence]{background:#49232e}
+#decision p,small,footer,.minor{color:var(--muted)}#errors,.failed{color:#ff947f}#audit .code{background:#070e19}
+#guide{max-width:900px}#guide section{padding:20px 25px;margin:16px 0}#guide pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#76e0c8}#guide p{font-size:15px}
+@media(max-width:1120px){aside{width:175px;padding:20px 6px}.brand{font-size:17px}#shell{margin-left:175px}main{padding:20px 16px}#ins{padding:14px}}
+@media(max-width:930px){aside{position:static;width:auto;flex-direction:row;align-items:center;padding:8px 12px;flex-wrap:wrap;gap:2px}aside small,.space,#top{display:none}.brand{padding:8px}aside a,aside button{font-size:12px;padding:8px;gap:5px}#shell{margin:0}#board{grid-template-columns:1fr}#ins{border-left:none;border-top:1px solid var(--border)}#scene{height:52vh;min-height:330px}.legend{gap:9px}#ins .go{width:auto}.intro select{width:100%}#audit .panels{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:580px){.brand{width:100%}aside svg{width:15px}aside a,aside button{padding:6px}.tools{padding:10px;gap:4px}.tools button{font-size:12px;padding:8px}.tools .space{display:none}main{padding:16px 10px}#hint{font-size:11px}.files input{width:100%}}
+#decision[data-state=invalid_evidence] h2{color:#ffab9c}#decision[data-state=needs_human_review] h2{color:#ffd17f}#decision p{color:#ced9e9}li.done span{color:#126453}li{border-color:#2b3b4f}#guide pre{min-width:0}#ins .strip button{padding:8px;font-size:12px}html{scroll-padding-top:160px}</style></head><body>
+<aside>
+<div class="brand"><svg style="width:31px;height:33px" viewBox="0 0 32 32" fill="none" stroke="#6be4c7" stroke-width="2.6"><path d="M16 2 29 9 16 16 3 9Z M3 16l13 7 13-7M3 23l13 7 13-7"/></svg>API Migrant</div>
+<small>Workspace</small>
+<a href="#explore">Code explorer</a><a href="#impact">API impact</a><a href="#audit">Patch review</a>
+<small>Resources</small><a href="#guide">MCP setup</a><a href="https://github.com/AnanthKumar1810/api-migration-agent/tree/agent-stack-48/agent-stack-48" target="_blank" rel="noopener">GitHub ↗</a>
+<div class="space"></div><button id="local">Open local files</button>
+</aside><div id="shell"><div id="top"><div>Migration Studio &nbsp; / &nbsp; <b id="crumb"></b></div><span>● &nbsp; Browser workspace</span></div>
+<main><div id="explorer">
+<div class="intro"><div><h1 id="heading">3D codebase explorer</h1><p id="desc"></p></div><select aria-label="Choose project" id="project"><option value="explore">Pydantic 2.13.4 · 105 files</option><option value="impact">Customer API · Guided example</option></select></div>
+<div id="board"><div id="view"><div class="tools"><button id="city">3D city</button><button id="flat">2D map</button><div style="flex:1"></div><button id="focus">Focus links</button><button id="reset">Reset view</button></div>
+<div id="scene"><canvas aria-label="Interactive Python dependency map. Use the file list to select any module." tabindex="0"></canvas><div id="hint">Drag to rotate · Scroll to zoom · Select a file</div><div id="zoom"><button aria-label="Zoom out" id="out">−</button><button aria-label="Zoom in" id="plus">+</button></div></div>
+<div class="legend"></div></div>
+<div id="ins"><label for="search" class="ey">File inspector</label><input type="search" placeholder="Find a Python file…" id="search" style="margin-top:12px"><select aria-label="Choose file" id="file"></select><div id="info"></div><div class="strip"><button id="incoming">Imported by</button><button id="outgoing">Imports</button></div><div id="rel"></div><a id="next" class="go"></a></div></div>
+<div id="context"></div></div>
+<div id="guide" hidden><h1>Connect a coding agent</h1><p>API Migrant checks a proposed patch against the developer’s approval, activity log and recorded tests. The agent returns a receipt for human review.</p><section><h2>1. Try the offline audit</h2><p>Use Node.js 22 or later. Run these commands from a terminal with Git installed.</p><pre>git clone -b agent-stack-48 --single-branch https://github.com/AnanthKumar1810/api-migration-agent.git
+cd api-migration-agent
+node agent-stack-48/demo.mjs
+node --test agent-stack-48/audit.test.mjs</pre></section><section><h2>2. Configure your MCP client</h2><p>Use the server configuration in the project guide. Give the agent the review JSON, patch and activity log from the same Migration Studio run.</p><a href="https://github.com/AnanthKumar1810/api-migration-agent/tree/agent-stack-48/agent-stack-48#readme" target="_blank" rel="noopener">Open setup instructions ↗</a></section><section><h2>3. Inspect the receipt</h2><p>A matching receipt means the supplied files agree. It cannot prove who approved a change or guarantee production behavior. The reviewer decides whether to apply the patch.</p><a href="#audit">Test a changed patch →</a></section></div>
+<div id="audit" hidden>
 <h1>Check a migration before handoff</h1>
 <p>Compare the patch, review and activity log before a coding agent sends a change to a developer.</p>
 <div class="tabs" aria-label="Choose evidence">
@@ -103,7 +163,81 @@ footer{padding:18px 0;font-size:14px;color:var(--muted)}
 </section>
 </div>
 <footer>Checks run locally. Matching hashes show internal consistency. A developer still decides whether to apply the patch.</footer>
-</main>
+</div></main></div><script>const el=id=>document.getElementById(id), ctx=document.querySelector('canvas'), g=ctx.getContext('2d');
+const paths=['M12 2 2 7l10 5 10-5-10-5M2 12l10 5 10-5M2 17l10 5 10-5','M6 3v16m0-9h9q4 0 4-5M3 3h6v4H3zM3 17h6v4H3zM16 2h6v4h-6z','M5 3h14v18H5zM8 12l3 3 5-6','M3 5h18v14H3zM6 9l3 3-3 3m6 0h5','M4 4h7m-7 0v16h16v-7M10 14 21 3m-8 0h8v8','M2 6h8l2 3h10v11H2z'];
+document.querySelectorAll('aside a,aside button').forEach((a,i)=>a.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="'+paths[i]+'"/></svg>'));
+const real={"__init__.py":[456,["_migration.py","aliases.py","annotated_handlers.py","config.py","dataclasses.py","deprecated/class_validators.py","deprecated/config.py","deprecated/tools.py","errors.py","fields.py","functional_serializers.py","functional_validators.py","json_schema.py","main.py","networks.py","root_model.py","type_adapter.py","types.py","validate_call_decorator.py","version.py","warnings.py"]],"_internal/__init__.py":[0,[]],"_internal/_config.py":[386,["_internal/_schema_generation_shared.py","aliases.py","config.py","errors.py","fields.py","warnings.py"]],"_internal/_core_metadata.py":[97,["_internal/_schema_generation_shared.py","config.py","json_schema.py"]],"_internal/_core_utils.py":[174,["_internal/_repr.py","_internal/_typing_extra.py","dataclasses.py"]],"_internal/_dataclasses.py":[315,["_internal/_config.py","_internal/_decorators.py","_internal/_fields.py","_internal/_generate_schema.py","_internal/_generics.py","_internal/_mock_val_ser.py","_internal/_namespace_utils.py","_internal/_signature.py","_internal/_utils.py","config.py","errors.py","fields.py","plugin/_schema_validator.py","warnings.py"]],"_internal/_decorators.py":[873,["_internal/_config.py","_internal/_core_utils.py","_internal/_internal_dataclass.py","_internal/_namespace_utils.py","_internal/_typing_extra.py","_internal/_utils.py","errors.py","fields.py","functional_validators.py"]],"_internal/_decorators_v1.py":[174,["_internal/_utils.py","errors.py"]],"_internal/_discriminated_union.py":[494,["_internal/_core_metadata.py","_internal/_core_utils.py","errors.py","types.py"]],"_internal/_docs_extraction.py":[113,[]],"_internal/_fields.py":[729,["_internal/_config.py","_internal/_dataclasses.py","_internal/_decorators.py","_internal/_docs_extraction.py","_internal/_generics.py","_internal/_import_utils.py","_internal/_internal_dataclass.py","_internal/_namespace_utils.py","_internal/_repr.py","_internal/_typing_extra.py","_internal/_utils.py","aliases.py","errors.py","fields.py","main.py"]],"_internal/_forward_ref.py":[23,[]],"_internal/_generate_schema.py":[2934,["_internal/_config.py","_internal/_core_metadata.py","_internal/_core_utils.py","_internal/_dataclasses.py","_internal/_decorators.py","_internal/_discriminated_union.py","_internal/_docs_extraction.py","_internal/_fields.py","_internal/_forward_ref.py","_internal/_generics.py","_internal/_import_utils.py","_internal/_known_annotated_metadata.py","_internal/_mock_val_ser.py","_internal/_namespace_utils.py","_internal/_repr.py","_internal/_schema_gather.py","_internal/_schema_generation_shared.py","_internal/_serializers.py","_internal/_typing_extra.py","_internal/_utils.py","_internal/_validators.py","aliases.py","annotated_handlers.py","config.py","dataclasses.py","errors.py","fields.py","functional_validators.py","json_schema.py","main.py","types.py","version.py","warnings.py"]],"_internal/_generics.py":[530,["_internal/_core_utils.py","_internal/_forward_ref.py","_internal/_typing_extra.py","_internal/_utils.py","main.py"]],"_internal/_git.py":[27,[]],"_internal/_import_utils.py":[20,["fields.py"]],"_internal/_internal_dataclass.py":[7,[]],"_internal/_known_annotated_metadata.py":[403,["_internal/_fields.py","_internal/_import_utils.py","_internal/_validators.py"]],"_internal/_mock_val_ser.py":[228,["dataclasses.py","errors.py","main.py","plugin/_schema_validator.py","type_adapter.py"]],"_internal/_model_construction.py":[868,["_internal/_config.py","_internal/_decorators.py","_internal/_fields.py","_internal/_generate_schema.py","_internal/_generics.py","_internal/_import_utils.py","_internal/_mock_val_ser.py","_internal/_namespace_utils.py","_internal/_signature.py","_internal/_typing_extra.py","_internal/_utils.py","errors.py","fields.py","main.py","plugin/_schema_validator.py","root_model.py","warnings.py"]],"_internal/_namespace_utils.py":[293,[]],"_internal/_repr.py":[124,["_internal/_typing_extra.py"]],"_internal/_schema_gather.py":[212,[]],"_internal/_schema_generation_shared.py":[125,["_internal/_core_utils.py","_internal/_generate_schema.py","_internal/_namespace_utils.py","annotated_handlers.py","json_schema.py"]],"_internal/_serializers.py":[53,[]],"_internal/_signature.py":[189,["_internal/_typing_extra.py","_internal/_utils.py","config.py","fields.py"]],"_internal/_typing_extra.py":[785,["_internal/_namespace_utils.py","_internal/_utils.py","fields.py","version.py"]],"_internal/_utils.py":[446,["_internal/_import_utils.py","_internal/_repr.py","_internal/_typing_extra.py","main.py"]],"_internal/_validate_call.py":[141,["_internal/_config.py","_internal/_generate_schema.py","_internal/_namespace_utils.py","_internal/_typing_extra.py","config.py","plugin/_schema_validator.py"]],"_internal/_validators.py":[534,["_internal/_import_utils.py","errors.py"]],"_migration.py":[316,["_internal/_validators.py","errors.py","version.py","warnings.py"]],"alias_generators.py":[62,[]],"aliases.py":[135,["_internal/_internal_dataclass.py"]],"annotated_handlers.py":[122,["_internal/_namespace_utils.py","json_schema.py"]],"class_validators.py":[5,["_migration.py"]],"color.py":[604,["_internal/_repr.py","_internal/_schema_generation_shared.py","json_schema.py","warnings.py"]],"config.py":[1296,["_internal/_generate_schema.py","_internal/_utils.py","_migration.py","aliases.py","errors.py","fields.py","warnings.py"]],"dataclasses.py":[413,["_internal/_config.py","_internal/_dataclasses.py","_internal/_decorators.py","_internal/_mock_val_ser.py","_internal/_namespace_utils.py","_internal/_typing_extra.py","_internal/_utils.py","_migration.py","config.py","errors.py","fields.py"]],"datetime_parse.py":[5,["_migration.py"]],"decorator.py":[5,["_migration.py"]],"deprecated/__init__.py":[0,[]],"deprecated/class_validators.py":[256,["_internal/_decorators.py","_internal/_decorators_v1.py","errors.py","warnings.py"]],"deprecated/config.py":[72,["_internal/_config.py","warnings.py"]],"deprecated/copy_internals.py":[224,["_internal/_model_construction.py","_internal/_typing_extra.py","_internal/_utils.py"]],"deprecated/decorator.py":[284,["_internal/_config.py","_internal/_typing_extra.py","alias_generators.py","errors.py","functional_validators.py","main.py","warnings.py"]],"deprecated/json.py":[141,["_internal/_import_utils.py","color.py","networks.py","types.py","warnings.py"]],"deprecated/parse.py":[80,["warnings.py"]],"deprecated/tools.py":[103,["json_schema.py","type_adapter.py","warnings.py"]],"env_settings.py":[5,["_migration.py"]],"error_wrappers.py":[5,["_migration.py"]],"errors.py":[189,["_internal/_repr.py","_migration.py","version.py"]],"experimental/__init__.py":[1,[]],"experimental/arguments_schema.py":[44,["_internal/_config.py","_internal/_generate_schema.py","_internal/_namespace_utils.py"]],"experimental/missing_sentinel.py":[5,[]],"experimental/pipeline.py":[663,["_internal/_internal_dataclass.py"]],"fields.py":[1892,["_internal/_config.py","_internal/_decorators.py","_internal/_fields.py","_internal/_generics.py","_internal/_internal_dataclass.py","_internal/_namespace_utils.py","_internal/_repr.py","_internal/_typing_extra.py","_internal/_utils.py","aliases.py","config.py","errors.py","json_schema.py","types.py","warnings.py"]],"functional_serializers.py":[470,["_internal/_decorators.py","_internal/_internal_dataclass.py","annotated_handlers.py","errors.py"]],"functional_validators.py":[889,["_internal/_decorators.py","_internal/_generate_schema.py","_internal/_generics.py","_internal/_internal_dataclass.py","annotated_handlers.py","errors.py","version.py","warnings.py"]],"generics.py":[5,["_migration.py"]],"json.py":[5,["_migration.py"]],"json_schema.py":[2911,["_internal/_config.py","_internal/_core_metadata.py","_internal/_core_utils.py","_internal/_dataclasses.py","_internal/_decorators.py","_internal/_internal_dataclass.py","_internal/_mock_val_ser.py","_internal/_schema_generation_shared.py","_internal/_typing_extra.py","annotated_handlers.py","config.py","errors.py","main.py","type_adapter.py","warnings.py"]],"main.py":[1838,["_internal/_config.py","_internal/_decorators.py","_internal/_fields.py","_internal/_forward_ref.py","_internal/_generics.py","_internal/_mock_val_ser.py","_internal/_model_construction.py","_internal/_namespace_utils.py","_internal/_repr.py","_internal/_typing_extra.py","_internal/_utils.py","_migration.py","aliases.py","annotated_handlers.py","config.py","deprecated/copy_internals.py","deprecated/json.py","deprecated/parse.py","errors.py","fields.py","json_schema.py","plugin/_schema_validator.py"]],"mypy.py":[1412,["_internal/_fields.py","version.py"]],"networks.py":[1332,["_internal/_repr.py","_internal/_schema_generation_shared.py","_migration.py","annotated_handlers.py","errors.py","json_schema.py","type_adapter.py"]],"parse.py":[5,["_migration.py"]],"plugin/__init__.py":[193,["config.py"]],"plugin/_loader.py":[58,[]],"plugin/_schema_validator.py":[143,["plugin/_loader.py"]],"root_model.py":[157,["_internal/_model_construction.py","_internal/_repr.py","fields.py","main.py"]],"schema.py":[5,["_migration.py"]],"tools.py":[5,["_migration.py"]],"type_adapter.py":[801,["_internal/_config.py","_internal/_generate_schema.py","_internal/_mock_val_ser.py","_internal/_namespace_utils.py","_internal/_repr.py","_internal/_typing_extra.py","_internal/_utils.py","config.py","errors.py","json_schema.py","main.py","plugin/_schema_validator.py"]],"types.py":[3310,["_internal/_core_metadata.py","_internal/_discriminated_union.py","_internal/_fields.py","_internal/_internal_dataclass.py","_internal/_utils.py","_internal/_validators.py","_migration.py","annotated_handlers.py","errors.py","json_schema.py","warnings.py"]],"typing.py":[5,["_migration.py"]],"utils.py":[5,["_migration.py"]],"v1/__init__.py":[131,["v1/annotated_types.py","v1/class_validators.py","v1/config.py","v1/dataclasses.py","v1/decorator.py","v1/env_settings.py","v1/error_wrappers.py","v1/errors.py","v1/fields.py","v1/main.py","v1/networks.py","v1/parse.py","v1/tools.py","v1/types.py","v1/version.py"]],"v1/_hypothesis_plugin.py":[391,["v1/utils.py"]],"v1/annotated_types.py":[72,["v1/fields.py","v1/main.py","v1/typing.py"]],"v1/class_validators.py":[361,["v1/config.py","v1/errors.py","v1/fields.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/color.py":[494,["v1/errors.py","v1/typing.py","v1/utils.py"]],"v1/config.py":[191,["v1/fields.py","v1/main.py","v1/typing.py","v1/utils.py","v1/version.py"]],"v1/dataclasses.py":[500,["v1/class_validators.py","v1/config.py","v1/error_wrappers.py","v1/errors.py","v1/fields.py","v1/main.py","v1/typing.py","v1/utils.py"]],"v1/datetime_parse.py":[248,["v1/errors.py"]],"v1/decorator.py":[264,["v1/config.py","v1/errors.py","v1/main.py","v1/typing.py","v1/utils.py"]],"v1/env_settings.py":[350,["v1/config.py","v1/fields.py","v1/main.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/error_wrappers.py":[161,["v1/config.py","v1/json.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/errors.py":[646,["v1/typing.py"]],"v1/fields.py":[1253,["v1/class_validators.py","v1/config.py","v1/error_wrappers.py","v1/errors.py","v1/main.py","v1/schema.py","v1/types.py","v1/typing.py","v1/utils.py","v1/validators.py"]],"v1/generics.py":[400,["v1/class_validators.py","v1/fields.py","v1/main.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/json.py":[112,["v1/color.py","v1/main.py","v1/networks.py","v1/types.py"]],"v1/main.py":[1130,["v1/class_validators.py","v1/config.py","v1/error_wrappers.py","v1/errors.py","v1/fields.py","v1/json.py","v1/parse.py","v1/schema.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/mypy.py":[949,["v1/utils.py"]],"v1/networks.py":[747,["v1/config.py","v1/errors.py","v1/fields.py","v1/typing.py","v1/utils.py","v1/validators.py"]],"v1/parse.py":[66,["v1/types.py"]],"v1/schema.py":[1163,["v1/dataclasses.py","v1/fields.py","v1/json.py","v1/main.py","v1/networks.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/tools.py":[92,["v1/main.py","v1/parse.py","v1/types.py","v1/typing.py"]],"v1/types.py":[1205,["v1/dataclasses.py","v1/datetime_parse.py","v1/errors.py","v1/main.py","v1/typing.py","v1/utils.py","v1/validators.py"]],"v1/typing.py":[627,["v1/fields.py","v1/utils.py"]],"v1/utils.py":[807,["v1/config.py","v1/dataclasses.py","v1/errors.py","v1/fields.py","v1/main.py","v1/typing.py","v1/version.py"]],"v1/validators.py":[768,["v1/annotated_types.py","v1/config.py","v1/dataclasses.py","v1/datetime_parse.py","v1/errors.py","v1/fields.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/version.py":[38,[]],"validate_call_decorator.py":[116,["_internal/_generate_schema.py","_internal/_typing_extra.py","_internal/_validate_call.py","config.py","errors.py"]],"validators.py":[5,["_migration.py"]],"version.py":[113,["_internal/_git.py"]],"warnings.py":[122,["version.py"]]};
+const sample={'client.py':[12,['payload.py','settings.py']],'payload.py':[22,[]],'settings.py':[6,[]],'checkout.py':[36,['client.py','pricing.py']],'signup.py':[19,['client.py']],'sync.py':[24,['client.py','users.py']],'users.py':[28,['payload.py']],'orders.py':[19,['pricing.py','users.py']],'pricing.py':[16,[]],'notifications.py':[27,['users.py']],'reports.py':[15,['users.py','orders.py']],'test_client.py':[33,['client.py']],'test_users.py':[21,['users.py']],'test_orders.py':[26,['orders.py']],'test_payload.py':[16,['payload.py']],'test_signup.py':[14,['signup.py']]};
+let data,keys,sel,impact,focus=false,flat=false,inc=true,yaw=-.56,pitch=.62,z=1,w,h,polys=[],hover='',drag,positions;
+const incoming=k=>keys.filter(i=>data[i][1].includes(k)),out=k=>data[k][1];
+const color=k=>k===sel?'#ff936f':incoming(sel).includes(k)?'#48debf':out(sel).includes(k)?'#ac95ff':'#5079a5';
+function pressed(id,v){el(id).setAttribute('aria-pressed',!!v)}
+function list(){let names=keys.filter(k=>k.toLowerCase().includes(el('search').value.toLowerCase()));el('file').replaceChildren(...names.map(k=>new Option(k,k)));if(names.length===1&&names[0]!==sel)el('file').insertBefore(new Option('Select match…','',true,true),el('file').firstChild);if(!names.length)el('file').add(new Option('No matching files',''));if(names.includes(sel))el('file').value=sel}
+function pick(k){if(!k)return;sel=k;el('search').value='';list();inc=!!incoming(sel).length;info()}
+function info(){
+const a=incoming(sel),b=out(sel);
+el('info').innerHTML='<h2>'+sel+'</h2><p>'+(impact?(sel==='client.py'?'Only this example request needs the new customer_id key. Follow its callers to plan regression tests.':sel==='payload.py'?'Both users.py and client.py use this helper. A global rename could break the other caller.':a.includes('client.py')?'The client depends on this module. Check its purpose before changing it.':b.includes('client.py')?'This module imports the customer client. Check that it still works after the patch.':'This file has no direct import link to client.py. Indirect effects are still possible.'):data[sel][0].toLocaleString()+' lines · '+a.length+' direct importers<br>'+ (a.length?'Review these importers if you change this module’s public interface.':'No direct importers found in this snapshot.'))+'</p>';
+el('incoming').textContent='Imported by '+a.length;el('outgoing').textContent='Imports '+b.length;
+pressed('incoming',inc);pressed('outgoing',!inc);
+el('rel').replaceChildren(...(inc?a:b).map(k=>{let l=document.createElement('button');l.textContent=k;l.onclick=()=>pick(k);return l}));
+if(!el('rel').children.length)el('rel').textContent='No direct links in this direction.';
+el('rel').scrollTop=0;el('next').textContent=impact?'Review customer patch →':'Trace an API change →';el('next').href=impact?'#audit':'#impact';
+el('context').innerHTML=impact?'<b>Why this matters</b> &nbsp; The customer endpoint changed from user_id to customer_id. Edit the outgoing JSON in client.py. Other modules still use user_id internally. This 16-file teaching model illustrates the change. The audit uses a separate recorded fixture.':'<b>Reading the map</b> &nbsp; Each tower represents a Python file. Taller towers contain more lines. Curves show direct imports involving the selected file. Static imports include type hints and can miss dynamic calls. &nbsp; <a target="_blank" rel="noopener" href="https://github.com/pydantic/pydantic/blob/v2.13.4/pydantic/'+sel+'">View source ↗</a>';
+draw()}
+function draw(){
+if(!w||!data)return;
+const n=impact?4:11, size=Math.min(w*.87,h*1.06)/(n*1.32)*z;
+const cos=Math.cos(yaw),sin=Math.sin(yaw),tilt=Math.sin(pitch),up=Math.cos(pitch);
+function project(x,y,v){return [w/2+size*(flat?x:x*cos-y*sin),h*(flat?.5:.59)+size*(flat?y:tilt*(x*sin+y*cos)-v*up)]}
+function poly(pts,fill,stroke){g.beginPath();pts.forEach(([x,y])=>g.lineTo(x,y));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.stroke()}}
+g.clearRect(0,0,w,h);g.lineWidth=.75;polys=[];
+for(let i=-18;i<=18;i++){poly([project(-18,i,0),project(18,i,0)],null,'#23364a');poly([project(i,-18,0),project(i,18,0)],null,'#23364a')}
+const order=keys.slice();let mid=Math.floor(keys.length/2);let j=order.indexOf(impact?'client.py':'main.py');[order[j],order[mid]]=[order[mid],order[j]];
+let points={};let blocks=order.map((k,i)=>{let x=i%n-(n-1)/2,y=Math.floor(i/n)-(Math.ceil(keys.length/n)-1)/2;
+if(!impact){x+=(Math.floor(i%n/4)-1)*.48;y+=(Math.floor(i/n/4)-1)*.48}
+let v=.28+Math.sqrt(data[k][0])*(impact?.22:.043);if(k===sel)v=Math.max(v,1.65);
+points[k]=project(x,y,v);return {x,y,k,v,depth:x*sin+y*cos}}).sort((a,b)=>a.depth-b.depth);
+const near=[sel,...incoming(sel),...out(sel)];
+for(let {x,y,k,v} of blocks){
+let c=color(k);if(focus&&!near.includes(k))continue;
+let coords=[[-.36,-.36],[.36,-.36],[.36,.36],[-.36,.36]];
+let base=coords.map(([a,b])=>project(x+a,y+b,0)),top=coords.map(([a,b])=>project(x+a,y+b,v));
+let mark=hover===k||sel===k?'#fff':c;
+if(!flat)for(let i=0;i<4;i++){let j=(i+1)%4;if(base[j][0]>=base[i][0])continue;
+let face=[base[i],base[j],top[j],top[i]];poly(face,c,mark);poly(face,i%2?'#04112488':'#06142644');polys.push([k,face])}
+poly(top,c,mark);polys.push([k,top]);if(k===sel||k===hover){g.lineWidth=2;poly(top,null,'white');g.lineWidth=.75}
+}
+let [x,y]=points[sel];for(let k of new Set(near.slice(1))){let [u,v]=points[k];g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+u)/2,Math.min(y,v)-Math.min(85,size*1.6),u,v);g.strokeStyle=color(k)+'b5';g.lineWidth=1.3;g.stroke();g.fillStyle=color(k);g.beginPath();g.arc(u,v,3,0,7);g.fill()}
+let name=hover||sel;let [a,b]=points[name];g.font='bold 12px monospace';let tw=Math.min(w-6,g.measureText(name).width+20),l=Math.max(3,Math.min(w-tw-3,a-tw/2)),t=Math.max(34,Math.min(h-36,b-45));g.fillStyle='#08111ff5';g.fillRect(l,t,tw,28);g.strokeStyle=color(name);g.strokeRect(l,t,tw,28);g.fillStyle='#fff';g.fillText(name,l+10,t+18,tw-20);
+}
+function resize(){w=ctx.clientWidth;h=ctx.clientHeight;let r=Math.min(devicePixelRatio,2);ctx.width=w*r;ctx.height=h*r;g.setTransform(r,0,0,r,0,0);draw()}
+new ResizeObserver(resize).observe(ctx);
+function hit(e){let X=e.offsetX,Y=e.offsetY;for(let i=polys.length-1;i>=0;i--){let [k,p]=polys[i],inside=false;for(let j=0,m=p.length-1;j<p.length;m=j++){let [a,b]=p[j],[c,d]=p[m];if((b>Y)!=(d>Y)&&X<(c-a)*(Y-b)/(d-b)+a)inside=!inside}if(inside)return k}return ''}
+ctx.onpointerdown=e=>{ctx.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch];hover=''};
+ctx.onpointermove=e=>{if(drag){if(!flat){yaw=drag[2]+(e.clientX-drag[0])*.009;pitch=Math.max(.26,Math.min(1.36,drag[3]+(e.clientY-drag[1])*.006));draw()}}else{let k=hit(e);if(k!==hover){hover=k;draw()}}};
+ctx.onpointerup=e=>{if(drag&&Math.hypot(drag[0]-e.clientX,drag[1]-e.clientY)<6)pick(hit(e));drag=null};ctx.onpointercancel=()=>drag=null;ctx.onpointerleave=()=>{hover='';draw()};
+function zoom(f){z=Math.min(2.4,Math.max(.55,z*f));draw()}
+ctx.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.1:.9)};
+el('plus').onclick=()=>zoom(1.15);el('out').onclick=()=>zoom(.87);
+function view(){hover='';pressed('flat',flat);pressed('city',!flat);pressed('focus',focus);el('hint').textContent=(flat?'':'Drag to rotate · ')+'Scroll to zoom · Select a file';draw()}
+el('city').onclick=()=>{flat=false;view()};el('flat').onclick=()=>{flat=true;view()};el('focus').onclick=()=>{focus=!focus;view()};
+function reset(){yaw=-.56;pitch=.62;focus=flat=false;z=1;view()}
+el('reset').onclick=reset;el('file').onchange=e=>pick(e.target.value);el('search').oninput=list;el('search').onkeydown=e=>{if(e.key==='Enter')pick(el('file').value||el('file').options[1]?.value)};
+el('incoming').onclick=()=>{inc=true;info()};el('outgoing').onclick=()=>{inc=false;info()};
+el('project').onchange=e=>location.hash=e.target.value;
+function route(){
+let key=location.hash.slice(1);if(!['explore','impact','audit','guide'].includes(key))key='explore';
+document.querySelectorAll('aside a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+key);if(a.hash==='#'+key)el('crumb').textContent=a.textContent});
+el('audit').hidden=key!=='audit';el('guide').hidden=key!=='guide';el('explorer').hidden=['audit','guide'].includes(key);
+if(!el('explorer').hidden){impact=key==='impact';data=impact?sample:real;keys=Object.keys(data);el('project').value=key;
+el('heading').textContent=impact?'Impact of POST /customers':'3D codebase explorer';
+el('desc').textContent=impact?'Trace the change through a simulated customer service.':'Pydantic 2.13.4  /  '+keys.length+' Python files  /  '+Object.values(data).reduce((s,v)=>s+v[1].length,0)+' internal import links';
+document.querySelector('.legend').innerHTML=['Selected file','Imports selected','Used by selected','Other files'].map((t,i)=>'<span><i style="background:'+['#ff936f','#48debf','#ac95ff','#5079a5'][i]+'"></i>'+t+'</span>').join('');
+hover='';pick(impact?'client.py':'main.py');reset();resize()}
+window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);route();
+el('local').onclick=()=>{location.hash='audit';el('own').click()};
+</script>
 <script type="module">
 import {auditMigration, LIMIT} from "./audit.mjs";
 const examples = await (await fetch("./examples.json")).json();
@@ -206,7 +340,7 @@ $("#save").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href),1000);
 };
-await select("verified");
+if(!$("#own").matches('[aria-pressed=true]'))await select("verified");
 </script>
 </body>
 </html>
