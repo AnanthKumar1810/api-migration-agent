@@ -1,8 +1,8 @@
 # API Migrant
 
-**[Open the public live demo](https://raw.githack.com/AnanthKumar1810/api-migration-agent/3b4f2484e0e70d048397ebaaab48130183a90900/agent-stack-48/index.html)** · **[Run the 10 test cases](https://raw.githack.com/AnanthKumar1810/api-migration-agent/3b4f2484e0e70d048397ebaaab48130183a90900/agent-stack-48/index.html#tests)** · [3D explorer](https://raw.githack.com/AnanthKumar1810/api-migration-agent/3b4f2484e0e70d048397ebaaab48130183a90900/agent-stack-48/index.html#explore)
+**[Open the public live demo](https://raw.githack.com/AnanthKumar1810/api-migration-agent/2a629073fa2fcfe5de972a244aedfa442ae635e2/agent-stack-48/index.html)** · **[Run the 10 test cases](https://raw.githack.com/AnanthKumar1810/api-migration-agent/2a629073fa2fcfe5de972a244aedfa442ae635e2/agent-stack-48/index.html#tests)** · [3D explorer](https://raw.githack.com/AnanthKumar1810/api-migration-agent/2a629073fa2fcfe5de972a244aedfa442ae635e2/agent-stack-48/index.html#explore)
 
-**API Migrant checks whether a migration patch still matches the developer’s approval and recorded tests.** A coding agent can use the result to send the patch for review, request missing approval or stop a handoff. The 3D explorer helps developers investigate which files a change could affect.
+**API Migrant traces OpenAPI changes to Python requests, prepares a patch for review and checks the approved edit.** Its separate handoff tool compares the patch with recorded approvals and test results. A coding agent can use the result to send the patch for review, request missing approval or stop a handoff. The 3D explorer helps developers investigate which files a change could affect.
 
 Start in the browser without an account, installation or model key. If RawGitHack shows a confirmation page, choose **Open the page**.
 
@@ -10,16 +10,23 @@ Start in the browser without an account, installation or model key. If RawGitHac
 
 ## Quick start
 
-1. Open the [live agent demo](https://raw.githack.com/AnanthKumar1810/api-migration-agent/3b4f2484e0e70d048397ebaaab48130183a90900/agent-stack-48/index.html). The approved patch sends `customer_id` to `POST /customers`. API Migrant checks the patch, review and activity log and returns **Ready for human review**.
+1. Choose **Try invoice sample** and **Analyze changes**. The first run downloads Python and the migration engine into your browser.
+2. In **Impact**, open `client.py` and check the proposed rename from `customer_name` to `customer_display_name`. Confirm its meaning and select **Prepare patch**.
+3. In **Review**, check that only the invoice request changes. The shared helper and unrelated metadata keep their original keys. Approve the diff and continue.
+4. Select **Run checks** in **Verify**. The browser rebuilds and compiles the patch without executing the project. Continue to **Export** to download the patch and reports. Use local Studio for isolated application tests and a full evidence bundle.
+
+### Check a separate agent handoff
+
+1. Open [Patch review](https://raw.githack.com/AnanthKumar1810/api-migration-agent/2a629073fa2fcfe5de972a244aedfa442ae635e2/agent-stack-48/index.html#audit). The approved patch sends `customer_id` to `POST /customers`. API Migrant checks the patch, review and activity log and returns **Ready for human review**.
 2. Select **Check changed patch**. Someone changed the field to `account_id` after approval. The earlier tests cover a different patch, so API Migrant returns **Handoff blocked**.
 3. Open **Agent receipt** to inspect the decision. Choose **Save JSON** to download it. Try **Pending approval** to see when the agent asks a developer to intervene.
-4. Open [Test cases](https://raw.githack.com/AnanthKumar1810/api-migration-agent/3b4f2484e0e70d048397ebaaab48130183a90900/agent-stack-48/index.html#tests) and select **Run all 10 tests**. Expect **10 passed, 0 failed**. Inspect **Endpoint rename** to see the supporting 3D explorer trace one request through four downstream files.
+4. Open [Test cases](https://raw.githack.com/AnanthKumar1810/api-migration-agent/2a629073fa2fcfe5de972a244aedfa442ae635e2/agent-stack-48/index.html#tests) and select **Run all 10 tests**. Expect **10 passed, 0 failed**. Inspect **Endpoint rename** to see the supporting 3D explorer trace one request through four downstream files.
 
 These examples use synthetic files. For a real repository, choose **Run Flask example** at the bottom of the test page. It imports [20 files from Flask’s tutorial](https://github.com/pallets/flask/tree/49943b5a94413a530761350f04e896f76e8d620e/examples/tutorial) and looks for `/login`. Expect **4 matching files and 3 possible downstream files**. Select `tests/test_factory.py` to see how it reaches the route in `flaskr/auth.py` through `flaskr/__init__.py`.
 
 ## Explore a repository
 
-The [public explorer](https://raw.githack.com/AnanthKumar1810/api-migration-agent/3b4f2484e0e70d048397ebaaab48130183a90900/agent-stack-48/index.html#explore) opens with a snapshot of Pydantic 2.13.4. Each tower represents a file. Taller towers contain more lines. Select a tower to see which modules it imports and which files import it.
+The [public explorer](https://raw.githack.com/AnanthKumar1810/api-migration-agent/2a629073fa2fcfe5de972a244aedfa442ae635e2/agent-stack-48/index.html#explore) opens with a snapshot of Pydantic 2.13.4. Each tower represents a file. Taller towers contain more lines. Select a tower to see which modules it imports and which files import it.
 
 1. Paste a public GitHub URL such as `https://github.com/pallets/flask` and select **Explore repository**. You can also paste a branch or folder URL. Check the scan count before interpreting the map.
 2. Under **API change**, choose an input from the table below. Select **Show impact**.
@@ -39,7 +46,7 @@ The [public explorer](https://raw.githack.com/AnanthKumar1810/api-migration-agen
 
 ## Test cases
 
-[Run all ten examples](https://raw.githack.com/AnanthKumar1810/api-migration-agent/3b4f2484e0e70d048397ebaaab48130183a90900/agent-stack-48/index.html#tests) or choose **Run** beside a single case. **Inspect** opens the underlying example. A blocked handoff counts as a pass when the evidence should fail validation.
+[Run all ten examples](https://raw.githack.com/AnanthKumar1810/api-migration-agent/2a629073fa2fcfe5de972a244aedfa442ae635e2/agent-stack-48/index.html#tests) or choose **Run** beside a single case. **Inspect** opens the underlying example. A blocked handoff counts as a pass when the evidence should fail validation.
 
 | Example | Expected result | What it checks |
 | --- | --- | --- |
@@ -75,7 +82,7 @@ The demo starts the MCP server and exercises three decisions. The separate Node 
 | `invalid_evidence` | Stop and request matching exports. |
 | `needs_human_review` | Ask the developer to review the proposal or authorize missing checks. |
 
-For your own files, open [Patch review](https://raw.githack.com/AnanthKumar1810/api-migration-agent/3b4f2484e0e70d048397ebaaab48130183a90900/agent-stack-48/index.html#audit), choose **Open local files** and select the review JSON, patch and activity JSONL from one Studio run. Each file stays in the browser and can be up to 2 MiB. Choose **Save JSON** to download the receipt.
+For your own files, open [Patch review](https://raw.githack.com/AnanthKumar1810/api-migration-agent/2a629073fa2fcfe5de972a244aedfa442ae635e2/agent-stack-48/index.html#audit), choose **Open local files** and select the review JSON, patch and activity JSONL from one Studio run. Each file stays in the browser and can be up to 2 MiB. Choose **Save JSON** to download the receipt.
 
 The audit checks recorded evidence without rerunning the tests. Matching hashes alone cannot prove who approved a patch. If you have a trusted review digest from an independent source, supply it to detect replacement of the entire bundle.
 
@@ -83,7 +90,7 @@ The audit checks recorded evidence without rerunning the tests. Matching hashes 
 
 ## Run Migration Studio locally
 
-Use the local Python app to **prepare a patch** from two OpenAPI 3.0 JSON contracts and a Python source snapshot. The public explorer helps you decide where to look. Studio lets you review an edit, approve a test plan and export the evidence for the MCP audit.
+Use the local Python app to approve a test plan, compare application behavior before and after the patch, and export evidence for the MCP audit.
 
 Use **Python 3.12 or newer**. If you already cloned the project for the MCP demo, run `cd migration-studio` from the repository root and skip to the last command. Otherwise, start here.
 
@@ -239,7 +246,7 @@ python -m unittest tests_engine tests_explorer tests_benchmark
 
 | If you want to… | Start here |
 | --- | --- |
-| Try the public explorer or inspect its source | [Live demo](https://raw.githack.com/AnanthKumar1810/api-migration-agent/3b4f2484e0e70d048397ebaaab48130183a90900/agent-stack-48/index.html) · [Browser code](agent-stack-48/index.html) |
+| Try the public explorer or inspect its source | [Live demo](https://raw.githack.com/AnanthKumar1810/api-migration-agent/2a629073fa2fcfe5de972a244aedfa442ae635e2/agent-stack-48/index.html) · [Browser code](agent-stack-48/index.html) |
 | Connect an agent or rerun the audit tests | [MCP guide](agent-stack-48/README.md) · [Server](agent-stack-48/mcp.mjs) · [Tests](agent-stack-48/audit.test.mjs) |
 | Install Studio or run maintained tests | [Operator guide](migration-studio/README.md) |
 | Understand the HTTP server, approvals and persistence | [Architecture](migration-studio/ARCHITECTURE.md) · [server.py](migration-studio/server.py) |
