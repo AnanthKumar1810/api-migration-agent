@@ -21,7 +21,7 @@ A development team can pilot it in an existing review queue. Compare the number 
 ## Judge links
 
 - [Source branch](https://github.com/AnanthKumar1810/api-migration-agent/tree/agent-stack-48)
-- [Browser demo](https://raw.githack.com/AnanthKumar1810/api-migration-agent/2a629073fa2fcfe5de972a244aedfa442ae635e2/agent-stack-48/index.html)
+- [Browser demo](https://raw.githack.com/AnanthKumar1810/api-migration-agent/28ddf7f046e4c37d59518a56cb9ea1fa9c96d301/agent-stack-48/index.html)
 - [MCP integration and reproduction instructions](README.md)
 
 ## Build history
