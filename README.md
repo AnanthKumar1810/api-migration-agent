@@ -18,7 +18,7 @@ def unrelated_metadata():
 
 Only the first dictionary feeds the invoice request. Editing every match would also change an internal label. Editing the shared helper could affect its other callers.
 
-Migration Studio traces the request in `client.py` back to `build_payload`. Once you confirm the meaning of the rename, it proposes this change in **client.py** for `POST /invoices`.
+API Migrant traces the request in `client.py` back to `build_payload`. Once you confirm the meaning of the rename, it proposes this change in **client.py** for `POST /invoices`.
 
 ```diff
 -        response = client.post("/invoices", json=build_payload(name, amount))
@@ -29,7 +29,7 @@ The amount stays intact. The helper and metadata stay untouched. The trade-off i
 
 ![Review of the invoice patch in client.py with the candidate checks beside the diff](migration-studio/docs/images/review.png)
 
-[Quick start](#quick-start) · [Explore a repository](#explore-a-repository) · [Test cases](#test-cases) · [Connect a coding agent](#connect-a-coding-agent) · [Run Migration Studio locally](#run-migration-studio-locally) · [Results](#results) · [Project map](#project-map)
+[Quick start](#quick-start) · [Explore a repository](#explore-a-repository) · [Test cases](#test-cases) · [Connect a coding agent](#connect-a-coding-agent) · [Run Migration Studio locally](#run-migration-studio-locally) · [Results](#results) · [Project map](#project-map) · [Contributing](#contributing) · [License](#license)
 
 ## Quick start
 
@@ -274,3 +274,13 @@ python -m unittest tests_engine tests_explorer tests_benchmark
 | Navigate earlier versions and the original CLI | [Documentation index](docs/README.md) |
 
 The public web demo and audit toolkit live in **agent-stack-48/**. The local Python application lives in **migration-studio/**. Root-level phase guides, the separate CLI and prior release archives document earlier work.
+
+## Contributing
+
+If API Migrant makes the wrong edit or blocks a valid patch, [open an issue](https://github.com/AnanthKumar1810/api-migration-agent/issues). Mention the branch or commit, include a small synthetic example and describe what you expected and what happened. Leave out credentials, private source code and real review exports.
+
+For a fix, add a regression test that reproduces the issue and report which checks you ran. For changes to the evidence checker, run the [MCP tests](#connect-a-coding-agent). For changes to the Migration Studio engine, run the [Python regression tests](#results). For browser changes, try the [interactive test cases](#test-cases).
+
+## License
+
+This branch does not currently specify a project-wide license. Third-party components retain their own licenses.
