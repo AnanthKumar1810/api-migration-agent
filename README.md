@@ -31,6 +31,8 @@ A search for `customer_name` finds two matches in the same file.
 
 Even the first match is tricky. Other callers use the same helper. How do you fix just the invoice request? And if someone edits the patch after the tests pass, how can a reviewer tell?
 
+<a id="explore-a-repository"></a>
+
 ## What API Migrant does for you
 
 - **Finds the affected request.** Compare two OpenAPI contracts and follow the changed field to the Python file and line that send it.
@@ -45,12 +47,18 @@ Even the first match is tricky. Other callers use the same helper. How do you fi
 - **A later edit is visible.** In the [customer example](https://raw.githack.com/AnanthKumar1810/api-migration-agent/28ddf7f046e4c37d59518a56cb9ea1fa9c96d301/agent-stack-48/index.html#audit), the developer approved `customer_id`. Switch to **Changed patch**. The new patch sends `account_id`. The agent blocks the handoff because the recorded tests covered the earlier version.
 - **You can check the results.** In the [recorded invoice run](migration-studio/evidence/v1-6-shared-helper-review.json), the original client passed **1 of 4** behavior checks. The patched client passed **4 of 4**. Those results describe this example only.
 
+<a id="what-you-approve"></a>
+
 ## Responsible AI by design
 
 - **You confirm the meaning.** A removed field and an added field might be a rename. You decide whether they mean the same thing.
 - **Missing values stay unresolved.** If the API now requires `region` and the request only contains `user_id`, API Migrant asks for a decision and leaves the code unchanged.
 - **Model advice is optional.** Local Migration Studio lets you preview the selected contract metadata before authorizing a request to a model.
 - **Approval and execution are separate.** Approving a patch does not start application tests. The agent cannot merge or deploy the change.
+
+<a id="quick-start"></a>
+<a id="shared-payload-helper-walkthrough-15"></a>
+<a id="one-rename-two-matching-keys"></a>
 
 ## How it works
 
@@ -59,13 +67,22 @@ Even the first match is tricky. Other callers use the same helper. How do you fi
 3. **Review and verify.** Check that only `client.py` changes. Approve the diff, then select **Run checks** to rebuild and compile the candidate.
 4. **Export the patch.** Download the diff and reports. To compare application behavior and produce a full audit bundle, [run Migration Studio locally](docs/AGENT-STACK-GUIDE.md#run-migration-studio-locally).
 
+<a id="bring-your-own-project"></a>
+
 ## Scope
 
 The migration workflow accepts two OpenAPI 3.0 JSON contracts and up to **30 Python files totaling 256 KB**. The explorer can scan up to **240 files**. Import links suggest where to look for effects. Browser checks do not run the application or establish live API compatibility.
 
+<a id="run-locally"></a>
+<a id="run-migration-studio-locally"></a>
+<a id="test-cases"></a>
+<a id="results"></a>
+<a id="connect-a-coding-agent"></a>
+<a id="project-map"></a>
+
 ## More
 
-[How it works in detail](docs/AGENT-STACK-GUIDE.md#how-it-works) · [Setup and examples](docs/AGENT-STACK-GUIDE.md) · [Supported changes](migration-studio/SUPPORT.md) · [Run 10 tests](https://raw.githack.com/AnanthKumar1810/api-migration-agent/28ddf7f046e4c37d59518a56cb9ea1fa9c96d301/agent-stack-48/index.html#tests) · [Results](docs/AGENT-STACK-GUIDE.md#results) · [Privacy](migration-studio/SECURITY.md)
+[How it works in detail](docs/AGENT-STACK-GUIDE.md#how-it-works) · [Run locally](docs/AGENT-STACK-GUIDE.md#run-migration-studio-locally) · [Full guide](docs/AGENT-STACK-GUIDE.md) · [Supported changes](migration-studio/SUPPORT.md) · [Run 10 tests](https://raw.githack.com/AnanthKumar1810/api-migration-agent/28ddf7f046e4c37d59518a56cb9ea1fa9c96d301/agent-stack-48/index.html#tests) · [Results](docs/AGENT-STACK-GUIDE.md#results) · [Privacy](migration-studio/SECURITY.md)
 
 **Agent Stack 48.** This branch adds a [read-only Model Context Protocol (MCP) tool](agent-stack-48/README.md) for the hackathon’s [Tools & Toolkits for AI Agents track](agent-stack-48/SUBMISSION.md). A coding agent calls `audit_migration` with a patch, review JSON and activity log. The tool checks the recorded evidence and reports whether to request approval, stop or send the patch to a human reviewer.
 
