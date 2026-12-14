@@ -1,26 +1,59 @@
-# API Migrant
+# API Migrant · Agent Stack 48
 
 **[Open the public live demo](https://raw.githack.com/AnanthKumar1810/api-migration-agent/28ddf7f046e4c37d59518a56cb9ea1fa9c96d301/agent-stack-48/index.html)** · **[Run the 10 test cases](https://raw.githack.com/AnanthKumar1810/api-migration-agent/28ddf7f046e4c37d59518a56cb9ea1fa9c96d301/agent-stack-48/index.html#tests)** · [3D explorer](https://raw.githack.com/AnanthKumar1810/api-migration-agent/28ddf7f046e4c37d59518a56cb9ea1fa9c96d301/agent-stack-48/index.html#explore)
 
-**API Migrant traces OpenAPI changes to Python requests, prepares a patch for review and checks the approved edit.** Its separate handoff tool compares the patch with recorded approvals and test results. A coding agent can use the result to send the patch for review, request missing approval or stop a handoff. The 3D explorer helps developers investigate which files a change could affect.
+API Migrant traces OpenAPI changes to Python requests and proposes edits for review. This is the original project. The newer standalone version lives in [api-migrant-ps04](https://github.com/AnanthKumar1810/api-migrant-ps04).
 
-Start in the browser without an account, installation or model key. If RawGitHack shows a confirmation page, choose **Open the page**.
+## One rename, two matching keys
+
+The invoice API renamed `customer_name` to `customer_display_name`. A search finds the old key twice in `payloads.py`. Which use should change?
+
+```python
+def build_payload(name, amount):
+    return {"customer_name": name, "amount": amount}
+
+def unrelated_metadata():
+    return {"customer_name": "internal label"}
+```
+
+Only the first dictionary feeds the invoice request. Editing every match would also change an internal label. Editing the shared helper could affect its other callers.
+
+Migration Studio traces the request in `client.py` back to `build_payload`. Once you confirm the meaning of the rename, it proposes this change in **client.py** for `POST /invoices`.
+
+```diff
+-        response = client.post("/invoices", json=build_payload(name, amount))
++        response = client.post("/invoices", json={'customer_display_name': name, 'amount': amount})
+```
+
+The amount stays intact. The helper and metadata stay untouched. The trade-off is a duplicated dictionary at this call site. This rewrite is limited to simple helpers whose inputs and output the analyzer can trace.
+
+![Review of the invoice patch in client.py with the candidate checks beside the diff](migration-studio/docs/images/review.png)
 
 [Quick start](#quick-start) · [Explore a repository](#explore-a-repository) · [Test cases](#test-cases) · [Connect a coding agent](#connect-a-coding-agent) · [Run Migration Studio locally](#run-migration-studio-locally) · [Results](#results) · [Project map](#project-map)
 
 ## Quick start
 
+Open the [public live demo](https://raw.githack.com/AnanthKumar1810/api-migration-agent/28ddf7f046e4c37d59518a56cb9ea1fa9c96d301/agent-stack-48/index.html). RawGitHack serves the demo directly from the HTML in this GitHub branch. If it shows a confirmation screen, choose **Open the page**. You can try the examples without installing anything, signing in or providing a model key.
+
+### Trace the invoice rename
+
 1. Choose **Try invoice sample** and **Analyze changes**. The first run downloads Python and the migration engine into your browser.
 2. In **Impact**, open `client.py` and check the proposed rename from `customer_name` to `customer_display_name`. Confirm its meaning and select **Prepare patch**.
 3. In **Review**, check that only the invoice request changes. The shared helper and unrelated metadata keep their original keys. Approve the diff and continue.
-4. Select **Run checks** in **Verify**. The browser rebuilds and compiles the patch without executing the project. Continue to **Export** to download the patch and reports. Use local Studio for isolated application tests and a full evidence bundle.
+4. Select **Run checks** in **Verify**. The browser rebuilds and compiles the patch without executing the project. Continue to **Export** to download the patch and reports. Use [Migration Studio locally](#run-migration-studio-locally) for isolated application tests and a full evidence bundle.
 
-### Check a separate agent handoff
+### Check a patch before handing it to a reviewer
+
+A **handoff** is the point when a coding agent sends a patch and its test results to a developer for review. The audit tool checks whether the patch still matches the recorded approval and tests. Its **receipt** lists the checks, the decision and the next action.
+
+This example uses a separate customer request with recorded test results. You can try it without exporting anything from the invoice example.
 
 1. Open [Patch review](https://raw.githack.com/AnanthKumar1810/api-migration-agent/28ddf7f046e4c37d59518a56cb9ea1fa9c96d301/agent-stack-48/index.html#audit). The approved patch sends `customer_id` to `POST /customers`. API Migrant checks the patch, review and activity log and returns **Ready for human review**.
 2. Select **Check changed patch**. Someone changed the field to `account_id` after approval. The earlier tests cover a different patch, so API Migrant returns **Handoff blocked**.
 3. Open **Agent receipt** to inspect the decision. Choose **Save JSON** to download it. Try **Pending approval** to see when the agent asks a developer to intervene.
-4. Open [Test cases](https://raw.githack.com/AnanthKumar1810/api-migration-agent/28ddf7f046e4c37d59518a56cb9ea1fa9c96d301/agent-stack-48/index.html#tests) and select **Run all 10 tests**. Expect **10 passed, 0 failed**. Inspect **Endpoint rename** to see the supporting 3D explorer trace one request through four downstream files.
+### Run the browser tests
+
+Open [Test cases](https://raw.githack.com/AnanthKumar1810/api-migration-agent/28ddf7f046e4c37d59518a56cb9ea1fa9c96d301/agent-stack-48/index.html#tests) and select **Run all 10 tests**. Expect **10 passed, 0 failed**. Inspect **Endpoint rename** to see the supporting 3D explorer trace one request through four downstream files.
 
 These examples use synthetic files. For a real repository, choose **Run Flask example** at the bottom of the test page. It imports [20 files from Flask’s tutorial](https://github.com/pallets/flask/tree/49943b5a94413a530761350f04e896f76e8d620e/examples/tutorial) and looks for `/login`. Expect **4 matching files and 3 possible downstream files**. Select `tests/test_factory.py` to see how it reaches the route in `flaskr/auth.py` through `flaskr/__init__.py`.
 
@@ -63,7 +96,9 @@ The [public explorer](https://raw.githack.com/AnanthKumar1810/api-migration-agen
 
 ## Connect a coding agent
 
-The **Agent Stack 48** submission is a read-only [Model Context Protocol (MCP) toolkit](agent-stack-48/README.md). Its `audit_migration` tool checks whether the patch, review JSON and activity log describe the same approved change. A coding agent can use the receipt to decide whether to stop, request approval or send the patch to a reviewer.
+[Agent Stack 48](https://lablab.build/ai-hackathons/agent-stack-48-ai-agents-hackathon) is an AI agents and tools hackathon. The [read-only Model Context Protocol (MCP) toolkit](agent-stack-48/README.md) is the entry for Track 02, **Tools & Toolkits for AI Agents**. It builds on the existing Migration Studio application.
+
+A coding agent calls `audit_migration` with three exports from one run. The tool compares the patch with the approved diff in the review JSON and checks the activity log for the corresponding approval and test results.
 
 With Git and **Node.js 22+**, run the following commands. The demo and tests need no package installation or model key.
 
@@ -88,6 +123,8 @@ The audit checks recorded evidence without rerunning the tests. Matching hashes 
 
 [Configure an MCP client](agent-stack-48/README.md#connect-an-agent) · [Tool implementation](agent-stack-48/audit.mjs) · [Submission and build history](agent-stack-48/SUBMISSION.md)
 
+<a id="run-locally"></a>
+
 ## Run Migration Studio locally
 
 Use the local Python app to approve a test plan, compare application behavior before and after the patch, and export evidence for the MCP audit.
@@ -107,34 +144,9 @@ Download the [packaged 1.6 release](downloads/API_Migration_Agent_1_6_Windows.zi
 
 No Linux setup is needed to analyze files, inspect a diff or explore dependencies. Running custom application tests requires qualified Linux isolation. [Setup and troubleshooting](migration-studio/README.md)
 
-## One rename, two matching keys
-
-The invoice API now expects `customer_display_name`. A search for the old key finds two matches in `payloads.py`.
-
-```python
-def build_payload(name, amount):
-    return {"customer_name": name, "amount": amount}
-
-def unrelated_metadata():
-    return {"customer_name": "internal label"}
-```
-
-Only the first dictionary feeds the invoice request. Editing every match would also change an internal label. Editing the shared helper could affect its other callers.
-
-Studio follows the call to the helper. Once you confirm the meaning of the rename, it proposes this change in **client.py** for `POST /invoices`.
-
-```diff
--        response = client.post("/invoices", json=build_payload(name, amount))
-+        response = client.post("/invoices", json={'customer_display_name': name, 'amount': amount})
-```
-
-The amount stays intact. The helper and metadata stay untouched. The trade-off is a duplicated dictionary at this call site. This rewrite is limited to simple helpers whose inputs and output the analyzer can trace.
-
-![Review of the invoice patch in client.py with the candidate checks beside the diff](migration-studio/docs/images/review.png)
-
 ## Try two examples in Studio
 
-For a quick walkthrough, open [review/index.html](review/index.html) in a browser after cloning. Switch between a reviewed invoice rename and a missing business value. This offline guide uses recorded examples. Launch Studio with the command above to run the analysis and tests yourself.
+For a quick walkthrough, open [review/index.html](review/index.html) in a browser after cloning. Switch between a reviewed invoice rename and a missing business value. This offline guide uses recorded examples. Launch Studio with the [local setup commands](#run-migration-studio-locally) to run the analysis and tests yourself.
 
 ### 1. Prepare the invoice patch
 
@@ -166,15 +178,19 @@ Once you select **Analyze changes**, the agent compares the contracts, finds aff
 
 ## Optional mapping advice
 
-[Configure Adaption, train a reviewer and compare results](migration-studio/docs/ADAPTION.md) · [Run the OxCode development task](migration-studio/docs/ADAPTION.md#use-oxcode-for-a-development-task)
+In the local version of Migration Studio, **Adaption** is an optional model provider. Its reviewer can flag a possible rename or a change in units. For example, if a response changes from cents to dollars, you decide whether to divide the value by 100. The standard migration workflow works without a model.
 
 You can inspect the proposed model input without an account. After analysis, open **View contract and source evidence → Preview shared fields**. Studio shows the current and replacement fields side by side. Expand **Exact metadata JSON** to inspect every field the reviewer would receive. This preview stays on your computer.
 
 With a model configured, the preview is under **Get mapping advice**. You authorize one request for selected contract metadata. Studio checks suggestions against the current finding. For a nested response you can copy a suggestion into a draft, check its units and explain the business rule yourself. You still control every mapping, patch approval and test run.
 
+[Set up Adaption, train a reviewer or compare models](migration-studio/docs/ADAPTION.md)
+
+**For contributors only.** [OxCode](migration-studio/docs/ADAPTION.md#use-oxcode-for-a-development-task) is a coding agent used in a separate development exercise. The [task](migration-studio/tasks/oxcode-review.md) asks it to improve the review interface on `feature/adaption-migration-review`. Migration Studio never calls OxCode during a migration.
+
 ## How it works
 
-This diagram covers the local Studio workflow. The MCP tool checks the exported files after the run.
+Migration Studio compares the contracts and traces the affected Python calls. If it lacks a required value, it stops for manual review. For supported changes, you confirm the mapping, approve the patch and test plan, then authorize the test run separately. After export, a coding agent can check the evidence with the MCP tool.
 
 ```mermaid
 flowchart TD
@@ -187,8 +203,10 @@ flowchart TD
     G --> H["Build and validate the exact diff"]
     H --> I{"Approve patch and test plan?"}
     I -->|Revise| G
-    I -->|Approve| J["Run authorized checks"]
-    J --> K["Export patch and scoped results"]
+    I -->|Approve| R["Developer authorizes the test run"]
+    R --> J["Run approved checks"]
+    J --> K["Export patch, review JSON and activity log"]
+    K --> L["Optional MCP audit of the exported evidence"]
 ```
 
 ### Explore the code behind a finding
@@ -212,9 +230,9 @@ See the [support matrix](migration-studio/SUPPORT.md) for exact restrictions.
 
 ## Results
 
-The browser examples check the explorer and audit decisions. The benchmark below measures how the local Python engine edits code. Each suite answers a different question.
+The browser examples check the explorer and audit decisions. The benchmark below measures how the Migration Studio engine handles Python edits.
 
-[Consolidated test results and branch history](migration-studio/docs/RELEASE_CHECKS.md)
+The [13 December 2026 test report](migration-studio/docs/RELEASE_CHECKS.md) lists the Linux test counts, the before-and-after invoice results, the changes retained from earlier branches and the commands to repeat the checks.
 
 The [18 authored cases](migration-studio/benchmarks/architecture_cases.py) exercise two decisions. Eight have a precise expected patch. Ten should be left unchanged for review.
 
@@ -222,9 +240,9 @@ The [18 authored cases](migration-studio/benchmarks/architecture_cases.py) exerc
 | --- | ---: | ---: | ---: |
 | Informed global text replacement | 1 | 1 | 16 |
 | Archived 1.1 engine | 3 | 8 | 3 |
-| Current engine | **8** | **10** | **0** |
+| Migration Studio engine | **8** | **10** | **0** |
 
-The current engine also flagged all ten manual cases. These controlled examples measure edit decisions. They do not estimate accuracy on arbitrary repositories or test a live model.
+The Migration Studio engine also flagged all ten manual cases. These controlled examples measure edit decisions. They do not estimate accuracy on arbitrary repositories or test a live model.
 
 From `migration-studio/`, reproduce the comparison without replacing the archived report and run focused regression tests.
 
