@@ -283,4 +283,4 @@ For a fix, add a regression test that reproduces the issue and report which chec
 
 ## License
 
-This branch does not currently specify a project-wide license. Third-party components retain their own licenses.
+This project is licensed under the [MIT License](LICENSE). Third-party components retain their own licenses.
