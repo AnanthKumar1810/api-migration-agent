@@ -108,7 +108,7 @@ section,.pad,.upload,.stats div,details pre, .tabs button:not([aria-pressed=true
 @media(max-width:1120px){aside{width:175px;padding:20px 6px}.brand{font-size:17px}#shell{margin-left:175px}main{padding:20px 16px}#ins{padding:14px}}
 @media(max-width:930px){aside{position:static;width:auto;flex-direction:row;align-items:center;padding:8px 12px;flex-wrap:wrap;gap:2px}aside small,.space,#top{display:none}.brand{padding:8px}aside a,aside button{font-size:12px;padding:8px;gap:5px}#shell{margin:0}#board{grid-template-columns:1fr}#ins{border-left:none;border-top:1px solid var(--border)}#scene{height:52vh;min-height:330px}.legend{gap:9px}#ins .go{width:auto}.intro select{width:100%}#audit .panels{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:580px){.brand{width:100%}aside svg{width:15px}aside a,aside button{padding:6px}.tools{padding:10px;gap:4px}.tools button{font-size:12px;padding:8px}.tools .space{display:none}main{padding:16px 10px}#hint{font-size:11px}.files input{width:100%}}
-#decision[data-state=invalid_evidence] h2{color:#ffab9c}#decision[data-state=needs_human_review] h2{color:#ffd17f}#decision p{color:#ced9e9}li.done span{color:#126453}li{border-color:#2b3b4f}#guide pre{min-width:0}#ins .strip button{padding:8px;font-size:12px}html{scroll-padding-top:160px}#loader,#analysis{margin-bottom:14px}#repoForm,#changeForm{display:flex;gap:9px;align-items:center;flex-wrap:wrap}#repoForm input,#changeForm input{flex:1 1 160px;width:auto}#repoForm button,#changeForm button{min-height:39px}#loadMsg,#explain,#specMsg{font-size:13px;color:#aec4d7;margin-top:7px;overflow-wrap:anywhere}#analysis{padding:14px 18px;background:#101b2c;border:1px solid var(--border);border-radius:10px}#analysis b{margin-right:auto}#analysis .strip button{padding:5px 9px;font-size:12px}#changeForm,#compare,#matches:not(:empty){margin-top:10px}#matches{max-height:110px;overflow:auto}#matches button{white-space:normal;overflow-wrap:anywhere;text-align:left}#matches button.direct{color:#ffad93}#matches button.possible{color:#ffd189}#compare .strip{margin:10px 0}#compare label{min-width:180px}#compare summary{cursor:pointer;font-size:13px;color:#74d7ca}#compare select{margin-top:7px}#proof{white-space:pre-wrap;min-width:0;overflow-wrap:anywhere;max-height:130px;overflow:auto;font-size:12px;line-height:1.6;color:#cce8ff;margin-bottom:10px}#proof:empty{display:none}#loadMsg.err{color:#ffb6a5}#rel button{overflow-wrap:anywhere}#ins h2{overflow-wrap:anywhere}#analysis[hidden]{display:none!important}</style></head><body>
+#decision[data-state=invalid_evidence] h2{color:#ffab9c}#decision[data-state=needs_human_review] h2{color:#ffd17f}#decision p{color:#ced9e9}li.done span{color:#126453}li{border-color:#2b3b4f}#guide pre{min-width:0}#ins .strip button{padding:8px;font-size:12px}html{scroll-padding-top:160px}#loader,#analysis{margin-bottom:14px}#repoForm,#changeForm{display:flex;gap:9px;align-items:center;flex-wrap:wrap}#repoForm input,#changeForm input{flex:1 1 160px;width:auto}#repoForm button,#changeForm button{min-height:39px}#loadMsg,#explain,#specMsg{font-size:13px;color:#aec4d7;margin-top:7px;overflow-wrap:anywhere}#analysis{padding:14px 18px;background:#101b2c;border:1px solid var(--border);border-radius:10px}#analysis b{margin-right:auto}#analysis .strip button{padding:5px 9px;font-size:12px}#changeForm,#compare,#matches:not(:empty){margin-top:10px}#matches{max-height:110px;overflow:auto}#matches button{white-space:normal;overflow-wrap:anywhere;text-align:left}#matches button.direct{color:#ffad93}#matches button.possible{color:#ffd189}#compare .strip{margin:10px 0}#compare label{min-width:180px}#compare summary{cursor:pointer;font-size:13px;color:#74d7ca}#compare select{margin-top:7px}#proof{white-space:pre-wrap;min-width:0;overflow-wrap:anywhere;max-height:130px;overflow:auto;font-size:12px;line-height:1.6;color:#cce8ff;margin-bottom:10px}#proof:empty{display:none}#loadMsg.err{color:#ffb6a5}#rel button{overflow-wrap:anywhere}#ins h2{overflow-wrap:anywhere}#analysis[hidden]{display:none!important}.testRow{display:grid;grid-template-columns:1.3fr 1fr auto;align-items:center;gap:15px;padding:15px 19px;border-bottom:1px solid var(--border)}.testRow:last-child{border:0}.testRow b{font-size:15px}.caseNote,.testRow [id^=observed]{color:var(--muted);font-size:13px;margin-top:3px}.testRow .ok[id],#score{color:#6be4c7}.testRow .bad[id]{color:#ffa58f}.testRow button{padding:7px 13px}#lab{padding-bottom:40px}@media(max-width:780px){.testRow{grid-template-columns:1fr;gap:9px}}#lab a{color:#68e4c7}</style></head><body>
 <aside>
 <div class="brand"><svg style="width:31px;height:33px" viewBox="0 0 32 32" fill="none" stroke="#6be4c7" stroke-width="2.6"><path d="M16 2 29 9 16 16 3 9Z M3 16l13 7 13-7M3 23l13 7 13-7"/></svg>API Migrant</div>
 <small>Workspace</small>
@@ -116,9 +116,16 @@ section,.pad,.upload,.stats div,details pre, .tabs button:not([aria-pressed=true
 <small>Resources</small><a href="#guide">MCP setup</a><a href="https://github.com/AnanthKumar1810/api-migration-agent/tree/agent-stack-48/agent-stack-48" target="_blank" rel="noopener">GitHub ↗</a>
 <div class="space"></div><button id="local">Open local files</button>
 </aside><div id="shell"><div id="top"><div>Migration Studio &nbsp; / &nbsp; <b id="crumb"></b></div><span>● &nbsp; Browser workspace</span></div>
-<main><div id="explorer">
+<main><div id="lab" hidden>
+<div class="intro"><div><h1>Test cases</h1><p>Run the examples without a GitHub account. Inspect any result in the explorer or patch review.</p></div><button id="runSuite" class="go">Run all 10 tests</button></div>
+<p id="score" role="status">A pass means the observed result matches the expectation. A deliberately altered patch should be blocked.</p>
+<section id="testRows"></section>
+<h2 style="margin-top:25px">Try a live GitHub import</h2>
+<p>Scan Flask’s tutorial at commit 49943b5a and trace <code>/login</code>. Expect four matching files and three possible downstream files. This optional check needs GitHub access.</p>
+<button id="tryFlask">Run Flask example ↗</button>
+</div><div id="explorer">
 <div class="intro"><div><h1 id="heading">3D codebase explorer</h1><p id="desc" style="overflow-wrap:anywhere"></p></div><select aria-label="Choose project" id="project"><option value="explore">Pydantic 2.13.4 · 105 files</option><option value="impact">Customer API · Guided example</option></select></div>
-<div id="loader">
+<div style="margin:0 0 13px"><a href="#tests" class="go">Try 10 test cases →</a></div><div id="loader">
 <form id="repoForm"><input type="url" id="repoUrl" required aria-label="Public GitHub URL" placeholder="Paste a public GitHub URL, e.g. https://github.com/pallets/flask" maxlength="600"><select id="scope" hidden aria-label="Repository folder" style="max-width:min(260px,100%)"></select><button class="go" id="build">Explore repository</button><button type="button" id="stop" hidden>Cancel</button></form>
 <div id="loadMsg" role="status">Public repositories only. Source is read directly from GitHub in your browser.</div></div>
 <div id="analysis" hidden>
@@ -135,7 +142,7 @@ section,.pad,.upload,.stats div,details pre, .tabs button:not([aria-pressed=true
 cd api-migration-agent
 node agent-stack-48/demo.mjs
 node --test agent-stack-48/audit.test.mjs</pre></section><section><h2>2. Configure your MCP client</h2><p>Use the server configuration in the project guide. Give the agent the review JSON, patch and activity log from the same Migration Studio run.</p><a href="https://github.com/AnanthKumar1810/api-migration-agent/tree/agent-stack-48/agent-stack-48#readme" target="_blank" rel="noopener">Open setup instructions ↗</a></section><section><h2>3. Inspect the receipt</h2><p>A matching receipt means the supplied files agree. It cannot prove who approved a change or guarantee production behavior. The reviewer decides whether to apply the patch.</p><a href="#audit">Test a changed patch →</a></section></div>
-<div id="audit" hidden>
+<div id="audit" hidden><a href="#tests">← Test cases</a>
 <h1>Check a migration before handoff</h1>
 <p>Compare the patch, review and activity log before a coding agent sends a change to a developer.</p>
 <div class="tabs" aria-label="Choose evidence">
@@ -226,7 +233,8 @@ function scan(graph,src,kind,needle){
   let found=[],num=0;
   for(const line of src[file].split('\n')){
    num++;if(/^\s*(?:#|\/\/|\*)/.test(line))continue;
-   const i=line.search(pattern);
+   const searchable=kind==='path'?line.replace(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(?\s*)['"][^'"]+['"]/g,m=>' '.repeat(m.length)):line;
+   const i=searchable.search(pattern);
    if(i>=0)found.push({line:num,text:line.slice(Math.max(i-44,0),i+130).trim()});
    if(found.length>=25)break
   }
@@ -347,7 +355,9 @@ function repoInfo(){
  const para=document.createElement('p');para.textContent=data[sel][0].toLocaleString()+' lines · '+(lines?(r.kind==='module'?'Selected module':'Literal match. Check how the code uses it.'):chain.length>1?'Possible downstream dependency':r?'No identified path':'Select a change to assess impact.');
  el('info').replaceChildren(heading,para);
  el('proof').textContent=lines?lines.map(m=>'L'+m.line+'  '+m.text).join('\\n'):chain.length>1?'Import path\\n'+chain.join(' → '):'';
- const a=el('next');a.textContent='View on GitHub ↗';a.href='https://github.com/'+workspace.slug+'/blob/'+workspace.sha+'/'+encodePath(sel)+(lines?.length?'#L'+lines[0].line:'');a.target='_blank';a.rel='noopener noreferrer';
+ const a=el('next');if(workspace.example){
+ el('proof').textContent+=(el('proof').textContent?'\n\n':'')+demoFiles[sel];a.textContent='← Back to test cases';a.href='#tests';a.removeAttribute('target');el('context').textContent=workspace.status;return
+ }a.textContent='View on GitHub ↗';a.href='https://github.com/'+workspace.slug+'/blob/'+workspace.sha+'/'+encodePath(sel)+(lines?.length?'#L'+lines[0].line:'');a.target='_blank';a.rel='noopener noreferrer';
  el('context').textContent=workspace.status+' Tower height reflects file length. Static matches can include tests or documentation. Imports suggest possible effects, not proven failures. Dynamic URLs, indirect calls and unsupported imports may be missed. No project code runs.'
 }
 el('exportReport').onclick=()=>{
@@ -450,10 +460,103 @@ function reset(){yaw=-.56;pitch=.62;focus=flat=false;z=1;view()}
 el('reset').onclick=reset;el('file').onchange=e=>pick(e.target.value);el('search').oninput=list;el('search').onkeydown=e=>{if(e.key==='Enter')pick(el('file').value||el('file').options[1]?.value)};
 el('incoming').onclick=()=>{inc=true;info()};el('outgoing').onclick=()=>{inc=false;info()};
 document.querySelector('aside a[href="#explore"]').onclick=e=>{if(workspace){e.preventDefault();location.hash='repo'}};document.querySelector('aside a[href="#impact"]').onclick=e=>{if(workspace){e.preventDefault();location.hash='repo';el('analysis').scrollIntoView();el('oldVal').focus()}};el('project').onchange=e=>location.hash=e.target.value;
+el('local').insertAdjacentHTML('beforebegin','<a href="#tests">Test cases</a>');
+
+const demoFiles={
+'client.py':'import requests\n\ndef create(user_id):\n    return requests.post("https://example.org/customers", json={"user_id": user_id})',
+'checkout.py':'from client import create\n\ndef checkout(uid):\n    return create(uid)',
+'register.py':'from client import create\n\ndef register(uid):\n    return create(uid)',
+'web.py':'from checkout import checkout\nfrom register import register\n\ndef place(uid):\n    return checkout(uid)',
+'test_checkout.py':'from checkout import checkout\n\ndef test_checkout():\n    assert callable(checkout)',
+'legacy.py':'def lookup(row):\n    return row["user_ids"]',
+'payments.ts':'export const pay = () => fetch("/payments")',
+'cart.ts':'import { pay } from "./payments";\nexport const submit = () => pay();'
+};
+const testGraph=graphOf(demoFiles);
+const deps=['checkout.py','register.py','web.py','test_checkout.py'];
+const suites=[
+ ['Endpoint rename','path','/customers','/v2/customers',['client.py'],deps,'Follow web.py through checkout.py to the original request.'],
+ ['Exact field name','field','user_id','customer_id',['client.py'],deps,'The plural user_ids in legacy.py must stay out of the results.'],
+ ['Shared Python module','module','checkout.py','',['checkout.py'],['web.py','test_checkout.py'],'Check which files import checkout.py.'],
+ ['TypeScript endpoint','path','/payments','/v2/payments',['payments.ts'],['cart.ts'],'cart.ts imports the payment function from payments.ts.'],
+ ['Unrelated path','path','/customers-old','',[],[],'A different endpoint must produce no matches.'],
+ ['OpenAPI removal','spec','/customers','',['client.py'],deps,'Compare two sample contracts and trace the removed endpoint.'],
+ ['Approved patch','audit','verified','ready_for_review'],
+ ['Edited after approval','audit','changed','invalid_evidence'],
+ ['Approval missing','audit','waiting','needs_human_review'],
+ ['Wrong activity log','audit','mixed','invalid_evidence']
+];
+const verdicts={ready_for_review:'Ready for human review',invalid_evidence:'Handoff blocked',needs_human_review:'Developer action needed'};
+const txtCounts=(a,b)=>a+' direct · '+b+' downstream';
+const equalNames=(a,b)=>JSON.stringify([...a].sort())===JSON.stringify([...b].sort());
+const oldContract={openapi:'3.0.3',info:{title:'Store',version:'1'},paths:{'/customers':{post:{responses:{200:{description:'Created'}}}}}};
+const nextContract={openapi:'3.0.3',info:{title:'Store',version:'2'},paths:{}};
+function sampleTrace(row){
+ let [,kind,value]=row;
+ if(kind==='spec'){
+ const changes=specChanges(oldContract,nextContract);
+ if(changes.length!==1||changes[0][1]!==value)throw Error('Unexpected OpenAPI difference');
+ [kind,value]=changes[0]
+ }
+ return scan(testGraph,demoFiles,kind,value)
+}
+function chooseFixture(i){
+ const row=suites[i],kind=row[1];
+ if(kind==='audit'){location.hash='audit';document.querySelector('[data-case="'+row[2]+'"]').click();return}
+ if(controller)return;
+ workspace={slug:'Sample checkout',src:demoFiles,graph:testGraph,initial:row[1]==='module'?row[2]:row[4][0]||'client.py',status:'Eight synthetic files. No network requests or application tests run.' ,example:true};
+ el('scope').hidden=true;el('repoUrl').value='';msg('Built-in checkout sample. Paste a public URL to switch projects.');
+ let opt=el('project').querySelector('[value="repo"]');if(!opt){opt=new Option('','repo');el('project').add(opt)}opt.textContent=workspace.slug;
+ result=sampleTrace(row);result.replacement=row[3];
+ el('kindChange').value=result.kind;configure();el('oldVal').value=result.needle;el('newVal').value=result.replacement;
+ for(const id of ['specA','specB'])el(id).value='';
+ el('specResult').hidden=true;el('specMsg').textContent=kind==='spec'?'Sample contract v2 removes POST /customers. The map shows references to the removed path.':'';
+ el('compare').open=kind==='spec';
+ location.hash='repo'
+}
+async function runOne(i){
+ const row=suites[i],status=el('observed'+i);let actual,ok;
+ status.textContent='Running…';status.className='';
+ try{
+ if(row[1]==='audit'){
+ if(!window.checkAuditExample)throw Error('Audit module still loading. Retry in a moment.');
+ let got=await window.checkAuditExample(row[2]);actual=verdicts[got]||got;ok=got===row[3]
+ }else{
+ const r=sampleTrace(row);actual=txtCounts(r.direct.size,r.via.size);
+ ok=equalNames(r.direct.keys(),row[4])&&equalNames(r.via.keys(),row[5]);
+ }
+ status.textContent=(ok?'Pass · ':'Fail · ')+actual;status.className=ok?'ok':'bad'
+ }catch(e){status.className='bad';status.textContent=e.message}
+ return !!ok
+}
+suites.forEach((row,i)=>{
+ const div=document.createElement('div');div.className='testRow';
+ const expected=row[1]==='audit'?verdicts[row[3]]:txtCounts(row[4].length,row[5].length);
+ div.innerHTML='<div><b>'+String(i+1).padStart(2,'0')+' &nbsp; '+row[0]+'</b><div class="caseNote">'+(row[6]||({verified:'The approved patch and its evidence agree.',changed:'The patch now sends account_id instead of customer_id.',waiting:'The developer has not approved this change.',mixed:'The log belongs to a different review.'})[row[2]])+'</div></div><div>Expected · '+expected+'<div id="observed'+i+'">Not run</div></div><div class="strip"><button>Run</button><button>Inspect</button></div>';
+ let [run,inspect]=div.querySelectorAll('button');run.setAttribute('aria-label','Run '+row[0]);inspect.setAttribute('aria-label','Inspect '+row[0]);run.onclick=async()=>{await runOne(i);score()};inspect.onclick=()=>chooseFixture(i);el('testRows').append(div)
+});
+function score(){
+ const passed=el('testRows').querySelectorAll('.ok').length,failed=el('testRows').querySelectorAll('.bad').length;
+ el('score').textContent=passed+' passed · '+failed+' failed · '+(10-passed-failed)+' remaining. Blocked patches pass when the tool correctly rejects them.'
+}
+el('runSuite').onclick=async()=>{el('runSuite').disabled=true;try{for(let i=0;i<suites.length;i++)await runOne(i);score()}finally{el('runSuite').disabled=false}};
+el('tryFlask').onclick=async()=>{
+ if(controller)return;
+ const url='https://github.com/pallets/flask/tree/49943b5a94413a530761350f04e896f76e8d620e/examples/tutorial';
+ el('repoUrl').value=url;el('scope').hidden=true;location.hash='explore';
+ const before=workspace;
+ await el('repoForm').onsubmit({preventDefault(){}});
+ if(workspace===before)return;
+ if(location.hash==='#repo')route();
+ el('oldVal').value='/login';analyze();
+ const pass=result.direct.size===4&&result.via.size===3;
+ msg((pass?'Flask example passed. ':'Counts differ from the sample. ')+'Expected 4 direct and 3 downstream. '+workspace.status,!pass)
+};
+
 function route(){
-let key=location.hash.slice(1);if(key==='repo'&&!workspace)key='explore';if(!['explore','impact','audit','guide','repo'].includes(key))key='explore';
+let key=location.hash.slice(1);if(key==='repo'&&!workspace)key='explore';if(!['explore','impact','audit','guide','repo','tests'].includes(key))key='explore';
 document.querySelectorAll('aside a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+(key==='repo'?'explore':key));if(a.hash==='#'+(key==='repo'?'explore':key))el('crumb').textContent=a.textContent});
-el('audit').hidden=key!=='audit';el('guide').hidden=key!=='guide';el('explorer').hidden=['audit','guide'].includes(key);
+el('audit').hidden=key!=='audit';el('guide').hidden=key!=='guide';el('lab').hidden=key!=='tests';el('explorer').hidden=['audit','guide','tests'].includes(key);
 if(!el('explorer').hidden){custom=key==='repo';impact=key==='impact';el('analysis').hidden=!custom;data=custom?workspace.graph:impact?sample:real;if(custom){backlinks=new Map(Object.keys(data).map(k=>[k,[]]));for(const [f,[,links]] of Object.entries(data))for(let l of links)backlinks.get(l).push(f)}keys=Object.keys(data);el('project').value=key;
 el('heading').textContent=impact?'Impact of POST /customers':'3D codebase explorer';
 el('desc').textContent=impact?'Trace the change through a simulated customer service.':'Pydantic 2.13.4  /  '+keys.length+' Python files  /  '+Object.values(data).reduce((s,v)=>s+v[1].length,0)+' internal import links';
@@ -529,15 +632,19 @@ async function show(key, bundle, current) {
   $("details pre").textContent = receipt;
   $(".panels").hidden = false;
 }
+function auditBundle(key){
+ const bundle={...(examples[key]??examples.verified)};
+ if(key==='changed')bundle.patch=bundle.patch.replace("customer_id","account_id");
+ if(key==='mixed')bundle.activity=examples.waiting.activity;
+ return bundle
+}
+window.checkAuditExample=async key=>(await auditMigration(auditBundle(key))).status;
 function select(key) {
   const current = clear();
   for (const button of document.querySelectorAll("[data-case]")) button.setAttribute("aria-pressed", button.dataset.case === key);
   $("form.upload").hidden = key !== "own";
   if (key === "own") return;
-  const bundle = {...(examples[key] ?? examples.verified)};
-  if (key === "changed") bundle.patch = bundle.patch.replace("customer_id", "account_id");
-  if (key === "mixed") bundle.activity = examples.waiting.activity;
-  return show(key, bundle, current);
+  return show(key, auditBundle(key), current);
 }
 for (const button of document.querySelectorAll("[data-case]")) button.onclick = () => select(button.dataset.case);
 $("form.upload").oninput = clear;
