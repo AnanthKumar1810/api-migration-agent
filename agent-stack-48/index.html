@@ -128,6 +128,38 @@ section,.upload,.paper{box-shadow:0 2px 5px #18304b05}#decision[data-state]{back
 #notice:not(:empty){padding:12px 16px;border-radius:8px;margin-bottom:16px;background:#fff1e3;color:#903d14;overflow-wrap:anywhere}.quiet{background:none;border:none;color:#087865;padding:4px;font-weight:600}.paper a{font-weight:600;text-decoration:none}#sourceList{max-height:210px;overflow:auto}.sideInfo{border-top:1px solid #32445a;padding:23px 10px 0;font-size:12px;color:#b9cbde}.sideInfo b{color:#fff;display:block;margin-bottom:5px}.sideInfo a{color:#76e4c9;padding:12px 0;font-size:12px}#bench table{border-collapse:collapse;width:100%}#bench td,#bench th{border-bottom:1px solid var(--border);padding:14px;text-align:left}
 @media(max-width:1050px){.cols{grid-template-columns:1fr}#mini{max-height:295px;object-fit:contain}}
 @media(max-width:930px){#shell{margin:0}aside{width:auto;padding:12px}.sideInfo{display:none}aside a,aside button{font-size:12px;padding:6px}.rail{gap:4px}.rail button{flex-direction:column;font-size:11px}main{padding:20px 14px}.paper{padding:16px}#mini{width:calc(100% + 32px);margin:14px -16px}h1{font-size:26px}.drop{text-align:center}.pair{gap:8px}.paper .bar{gap:6px}#bench .paper{overflow:auto}}
+</style><style>
+#view{background:radial-gradient(ellipse at 50% 45%,#152f49,#09192d);display:flex;flex-direction:column}
+#scene{flex:1 0 auto;height:clamp(365px,54vh,780px)}
+#board .tools{background:none;border:0;padding:17px 20px 0}
+#cityTitle{flex:1;min-width:155px;font-size:19px;font-weight:700;overflow-wrap:anywhere}
+#cityTitle small{display:block;color:#75e0cf;font-size:10px;letter-spacing:1.5px;margin-bottom:4px}
+#cityStats{font:11px monospace;color:#bdd1e1;padding:6px 20px}
+#board .tools button{font-size:12px}
+#zoom{flex-direction:column-reverse}#board #zoom button{padding:0;width:32px;height:32px}
+#hint{top:auto;bottom:5px;font-size:11px}
+#board .legend{border:0;gap:12px}
+#summaryCity{margin:0 16px 16px;padding:13px 16px;background:#ffffff09;border:1px solid #ffffff21;border-radius:10px;font-size:12px;color:#c8daeb;overflow-wrap:anywhere}
+#summaryCity b{display:block;font:600 14px monospace;color:#fff;margin-bottom:5px}
+#board #ins{background:white;color:#152b40;color-scheme:light;--border:#dfe6ec;--muted:#526579;--ink:#152b40;overflow:auto;max-height:calc(54vh + 250px)}
+#ins .ey{font-size:18px;color:#152b40;text-transform:none;letter-spacing:-.4px}
+#board #ins :is(button,input,select){background:#f8fafc;border-color:#dbe4ea;color:#203850}
+#board #ins button:is(:hover,[aria-pressed=true]){color:#047562;background:#e7f6f2}
+#board #ins #rel button{background:transparent;border-bottom:1px solid #ebeff3}
+#board #ins #rel button:hover{color:#007665}
+#ins #rel{max-height:none}
+#ins h2{font:700 16px system-ui;color:#162e44;margin-top:18px}
+#ins p,#ins #proof,#whyCity{font-size:13px;line-height:1.6;color:#50657a}
+#ins #proof{background:#f2f6fa}
+#ins #indirect{width:auto;margin:0 7px 0 0;accent-color:#087362}
+#moreCity{font-size:13px;display:block;margin:10px 0}
+#whyCity{margin:12px 0 16px}#whyCity b{display:block;color:#192f45;margin-bottom:6px}
+#citySource{color:#077361;text-decoration:underline;font-size:13px}
+#board.expanded{position:fixed;inset:3vh 2vw;z-index:1000;box-shadow:0 0 0 100vmax #061627b5;grid-template-columns:minmax(0,1fr) clamp(305px,23vw,385px);grid-template-rows:100%}
+#board.expanded #scene{height:0;min-height:0}
+#board.expanded #ins{max-height:none}
+body:has(#explorer:not([hidden]) #board.expanded){overflow:hidden}
+@media(max-width:900px),(max-height:580px){#board.expanded{display:block;overflow:auto;inset:1vh 1vw}#board.expanded #scene{height:52vh;min-height:285px}#board .tools{padding:10px;gap:5px}#cityTitle{flex-basis:100%}#board .tools button{padding:7px;font-size:11px}}
 </style></head><body>
 <aside><div class="brand"><svg style="width:31px;height:31px" viewBox="0 0 24 24" fill="none" stroke-width="3"><path d="M4 19V5l8 7 8-7v14"/></svg>API Migrant</div>
 <small>Workspace</small>
@@ -154,10 +186,10 @@ section,.upload,.paper{box-shadow:0 2px 5px #18304b05}#decision[data-state]{back
 <form id="changeForm"><select id="kindChange" aria-label="Change type"><option value="path">Endpoint</option><option value="field">Field or symbol</option><option value="module">Selected module</option></select><input id="oldVal" aria-label="Current API" placeholder="/customers" list="suggestions" required maxlength="180"><datalist id="suggestions"></datalist><input id="newVal" aria-label="Replacement" placeholder="Replacement (optional)" maxlength="180"><button class="go">Show impact</button></form>
 <div id="explain"></div><div id="matches" class="strip"></div>
 <details id="compare"><summary>Compare two OpenAPI JSON files</summary><div class="strip"><label>Current spec<input type="file" id="specA" accept=".json"></label><label>New spec<input type="file" id="specB" accept=".json"></label><button id="diffSpecs">Compare</button></div><div id="specMsg" role="status"></div><select hidden id="specResult" aria-label="Detected API changes"></select></details>
-</div><div id="board" style="scroll-margin-top:-95px"><div id="view"><div class="tools"><button id="city">3D city</button><button id="flat">2D map</button><div style="flex:1"></div><button id="focus">Focus links</button><button id="reset">Reset view</button></div>
+</div><div id="board" style="scroll-margin-top:-95px"><div id="view"><div class="tools"><div id="cityTitle"><small>3D CODEBASE EXPLORER</small><span id="titleText"></span></div><button id="city">3D city</button><button id="flat">2D map</button><div style="flex:1"></div><button id="focus">Focus links</button><button id="reset">Reset view</button><button id="expandCity">Expand</button></div><div id="cityStats"></div>
 <div id="scene"><canvas aria-label="Interactive file dependency map. Use the file list to select any module." tabindex="0"></canvas><div id="hint">Drag to rotate · Scroll to zoom · Select a file</div><div id="zoom"><button aria-label="Zoom out" id="out">−</button><button aria-label="Zoom in" id="plus">+</button></div></div>
-<div class="legend"></div></div>
-<div id="ins"><label for="search" class="ey">File inspector</label><input type="search" placeholder="Find a file…" id="search" style="margin-top:12px"><select aria-label="Choose file" id="file"></select><div id="info"></div><pre id="proof"></pre><div class="strip"><button id="incoming">Imported by</button><button id="outgoing">Imports</button></div><div id="rel"></div><a id="next" class="go"></a></div></div>
+<div class="legend"></div><div id="summaryCity"></div></div>
+<div id="ins"><label for="search" class="ey">File inspector</label><input type="search" placeholder="Find a file…" id="search" style="margin-top:12px"><select aria-label="Choose file" id="file"></select><label id="moreCity"><input id="indirect" type="checkbox">Include indirect importers</label><div id="info"></div><a id="citySource" target="_blank" rel="noopener">View source ↗</a><div id="whyCity"></div><pre id="proof"></pre><div class="strip"><button id="incoming">Imported by</button><button id="outgoing">Imports</button></div><div id="rel"></div><a id="next" class="go"></a></div></div>
 <div id="context"></div></div>
 <div id="guide" hidden><h1>Workspace guide</h1><section><h2>Start a migration</h2><p>Try the invoice sample or add two OpenAPI 3.0 JSON files and a Python project. Choose Analyze changes. Review the affected call and confirm the meaning of the mapping. Review and approve the exact diff, then run static checks and download the patch.</p><a href="#migration">Migration →</a></section><section><h2>Explore the code</h2><p>In Code city, paste a public GitHub URL or explore the bundled Pydantic snapshot. Choose a tower to trace imports. Use the project selector to open the customer API example.</p><a href="#explore">Code city →</a></section><section><h2>Run application tests</h2><p>The browser compiles code without executing it. Use the local Python app for isolated tests and full evidence exports. Treat exported files as sensitive.</p><a href="https://github.com/AnanthKumar1810/api-migration-agent/tree/agent-stack-48" target="_blank" rel="noopener">Installation and source ↗</a></section><h2>Connect a coding agent</h2><p>API Migrant checks a proposed patch against the developer’s approval, activity log and recorded tests. The agent returns a receipt for human review.</p><section><h2>1. Try the offline audit</h2><p>Use Node.js 22 or later. Run these commands from a terminal with Git installed.</p><pre>git clone -b agent-stack-48 --single-branch https://github.com/AnanthKumar1810/api-migration-agent.git
 cd api-migration-agent
@@ -362,7 +394,7 @@ function analyze(){
 }
 el('changeForm').onsubmit=e=>{e.preventDefault();analyze()};
 el('clearAnalysis').onclick=()=>{result=null;configure();focus=false;display();info();view()};
-function display(){
+function display(){el('summaryCity').dataset.tag='';
  const r=result;
  el('matches').replaceChildren();el('exportReport').disabled=!r;
  el('explain').textContent=r?(r.needle+(r.replacement?' → '+r.replacement:'')+' · '+r.direct.size+(r.kind==='module'?' selected module':' literal matches by file')+' · '+r.via.size+' possible downstream files. '+(r.direct.size?'Select a result to inspect the evidence.':'No match in the scanned files. Try a shorter path or a field name.')):'Enter an existing path or symbol, or select a module to trace its importers. The replacement labels the proposed change.';
@@ -424,9 +456,9 @@ el('diffSpecs').onclick=async()=>{
 
 const real={"__init__.py":[456,["_migration.py","aliases.py","annotated_handlers.py","config.py","dataclasses.py","deprecated/class_validators.py","deprecated/config.py","deprecated/tools.py","errors.py","fields.py","functional_serializers.py","functional_validators.py","json_schema.py","main.py","networks.py","root_model.py","type_adapter.py","types.py","validate_call_decorator.py","version.py","warnings.py"]],"_internal/__init__.py":[0,[]],"_internal/_config.py":[386,["_internal/_schema_generation_shared.py","aliases.py","config.py","errors.py","fields.py","warnings.py"]],"_internal/_core_metadata.py":[97,["_internal/_schema_generation_shared.py","config.py","json_schema.py"]],"_internal/_core_utils.py":[174,["_internal/_repr.py","_internal/_typing_extra.py","dataclasses.py"]],"_internal/_dataclasses.py":[315,["_internal/_config.py","_internal/_decorators.py","_internal/_fields.py","_internal/_generate_schema.py","_internal/_generics.py","_internal/_mock_val_ser.py","_internal/_namespace_utils.py","_internal/_signature.py","_internal/_utils.py","config.py","errors.py","fields.py","plugin/_schema_validator.py","warnings.py"]],"_internal/_decorators.py":[873,["_internal/_config.py","_internal/_core_utils.py","_internal/_internal_dataclass.py","_internal/_namespace_utils.py","_internal/_typing_extra.py","_internal/_utils.py","errors.py","fields.py","functional_validators.py"]],"_internal/_decorators_v1.py":[174,["_internal/_utils.py","errors.py"]],"_internal/_discriminated_union.py":[494,["_internal/_core_metadata.py","_internal/_core_utils.py","errors.py","types.py"]],"_internal/_docs_extraction.py":[113,[]],"_internal/_fields.py":[729,["_internal/_config.py","_internal/_dataclasses.py","_internal/_decorators.py","_internal/_docs_extraction.py","_internal/_generics.py","_internal/_import_utils.py","_internal/_internal_dataclass.py","_internal/_namespace_utils.py","_internal/_repr.py","_internal/_typing_extra.py","_internal/_utils.py","aliases.py","errors.py","fields.py","main.py"]],"_internal/_forward_ref.py":[23,[]],"_internal/_generate_schema.py":[2934,["_internal/_config.py","_internal/_core_metadata.py","_internal/_core_utils.py","_internal/_dataclasses.py","_internal/_decorators.py","_internal/_discriminated_union.py","_internal/_docs_extraction.py","_internal/_fields.py","_internal/_forward_ref.py","_internal/_generics.py","_internal/_import_utils.py","_internal/_known_annotated_metadata.py","_internal/_mock_val_ser.py","_internal/_namespace_utils.py","_internal/_repr.py","_internal/_schema_gather.py","_internal/_schema_generation_shared.py","_internal/_serializers.py","_internal/_typing_extra.py","_internal/_utils.py","_internal/_validators.py","aliases.py","annotated_handlers.py","config.py","dataclasses.py","errors.py","fields.py","functional_validators.py","json_schema.py","main.py","types.py","version.py","warnings.py"]],"_internal/_generics.py":[530,["_internal/_core_utils.py","_internal/_forward_ref.py","_internal/_typing_extra.py","_internal/_utils.py","main.py"]],"_internal/_git.py":[27,[]],"_internal/_import_utils.py":[20,["fields.py"]],"_internal/_internal_dataclass.py":[7,[]],"_internal/_known_annotated_metadata.py":[403,["_internal/_fields.py","_internal/_import_utils.py","_internal/_validators.py"]],"_internal/_mock_val_ser.py":[228,["dataclasses.py","errors.py","main.py","plugin/_schema_validator.py","type_adapter.py"]],"_internal/_model_construction.py":[868,["_internal/_config.py","_internal/_decorators.py","_internal/_fields.py","_internal/_generate_schema.py","_internal/_generics.py","_internal/_import_utils.py","_internal/_mock_val_ser.py","_internal/_namespace_utils.py","_internal/_signature.py","_internal/_typing_extra.py","_internal/_utils.py","errors.py","fields.py","main.py","plugin/_schema_validator.py","root_model.py","warnings.py"]],"_internal/_namespace_utils.py":[293,[]],"_internal/_repr.py":[124,["_internal/_typing_extra.py"]],"_internal/_schema_gather.py":[212,[]],"_internal/_schema_generation_shared.py":[125,["_internal/_core_utils.py","_internal/_generate_schema.py","_internal/_namespace_utils.py","annotated_handlers.py","json_schema.py"]],"_internal/_serializers.py":[53,[]],"_internal/_signature.py":[189,["_internal/_typing_extra.py","_internal/_utils.py","config.py","fields.py"]],"_internal/_typing_extra.py":[785,["_internal/_namespace_utils.py","_internal/_utils.py","fields.py","version.py"]],"_internal/_utils.py":[446,["_internal/_import_utils.py","_internal/_repr.py","_internal/_typing_extra.py","main.py"]],"_internal/_validate_call.py":[141,["_internal/_config.py","_internal/_generate_schema.py","_internal/_namespace_utils.py","_internal/_typing_extra.py","config.py","plugin/_schema_validator.py"]],"_internal/_validators.py":[534,["_internal/_import_utils.py","errors.py"]],"_migration.py":[316,["_internal/_validators.py","errors.py","version.py","warnings.py"]],"alias_generators.py":[62,[]],"aliases.py":[135,["_internal/_internal_dataclass.py"]],"annotated_handlers.py":[122,["_internal/_namespace_utils.py","json_schema.py"]],"class_validators.py":[5,["_migration.py"]],"color.py":[604,["_internal/_repr.py","_internal/_schema_generation_shared.py","json_schema.py","warnings.py"]],"config.py":[1296,["_internal/_generate_schema.py","_internal/_utils.py","_migration.py","aliases.py","errors.py","fields.py","warnings.py"]],"dataclasses.py":[413,["_internal/_config.py","_internal/_dataclasses.py","_internal/_decorators.py","_internal/_mock_val_ser.py","_internal/_namespace_utils.py","_internal/_typing_extra.py","_internal/_utils.py","_migration.py","config.py","errors.py","fields.py"]],"datetime_parse.py":[5,["_migration.py"]],"decorator.py":[5,["_migration.py"]],"deprecated/__init__.py":[0,[]],"deprecated/class_validators.py":[256,["_internal/_decorators.py","_internal/_decorators_v1.py","errors.py","warnings.py"]],"deprecated/config.py":[72,["_internal/_config.py","warnings.py"]],"deprecated/copy_internals.py":[224,["_internal/_model_construction.py","_internal/_typing_extra.py","_internal/_utils.py"]],"deprecated/decorator.py":[284,["_internal/_config.py","_internal/_typing_extra.py","alias_generators.py","errors.py","functional_validators.py","main.py","warnings.py"]],"deprecated/json.py":[141,["_internal/_import_utils.py","color.py","networks.py","types.py","warnings.py"]],"deprecated/parse.py":[80,["warnings.py"]],"deprecated/tools.py":[103,["json_schema.py","type_adapter.py","warnings.py"]],"env_settings.py":[5,["_migration.py"]],"error_wrappers.py":[5,["_migration.py"]],"errors.py":[189,["_internal/_repr.py","_migration.py","version.py"]],"experimental/__init__.py":[1,[]],"experimental/arguments_schema.py":[44,["_internal/_config.py","_internal/_generate_schema.py","_internal/_namespace_utils.py"]],"experimental/missing_sentinel.py":[5,[]],"experimental/pipeline.py":[663,["_internal/_internal_dataclass.py"]],"fields.py":[1892,["_internal/_config.py","_internal/_decorators.py","_internal/_fields.py","_internal/_generics.py","_internal/_internal_dataclass.py","_internal/_namespace_utils.py","_internal/_repr.py","_internal/_typing_extra.py","_internal/_utils.py","aliases.py","config.py","errors.py","json_schema.py","types.py","warnings.py"]],"functional_serializers.py":[470,["_internal/_decorators.py","_internal/_internal_dataclass.py","annotated_handlers.py","errors.py"]],"functional_validators.py":[889,["_internal/_decorators.py","_internal/_generate_schema.py","_internal/_generics.py","_internal/_internal_dataclass.py","annotated_handlers.py","errors.py","version.py","warnings.py"]],"generics.py":[5,["_migration.py"]],"json.py":[5,["_migration.py"]],"json_schema.py":[2911,["_internal/_config.py","_internal/_core_metadata.py","_internal/_core_utils.py","_internal/_dataclasses.py","_internal/_decorators.py","_internal/_internal_dataclass.py","_internal/_mock_val_ser.py","_internal/_schema_generation_shared.py","_internal/_typing_extra.py","annotated_handlers.py","config.py","errors.py","main.py","type_adapter.py","warnings.py"]],"main.py":[1838,["_internal/_config.py","_internal/_decorators.py","_internal/_fields.py","_internal/_forward_ref.py","_internal/_generics.py","_internal/_mock_val_ser.py","_internal/_model_construction.py","_internal/_namespace_utils.py","_internal/_repr.py","_internal/_typing_extra.py","_internal/_utils.py","_migration.py","aliases.py","annotated_handlers.py","config.py","deprecated/copy_internals.py","deprecated/json.py","deprecated/parse.py","errors.py","fields.py","json_schema.py","plugin/_schema_validator.py"]],"mypy.py":[1412,["_internal/_fields.py","version.py"]],"networks.py":[1332,["_internal/_repr.py","_internal/_schema_generation_shared.py","_migration.py","annotated_handlers.py","errors.py","json_schema.py","type_adapter.py"]],"parse.py":[5,["_migration.py"]],"plugin/__init__.py":[193,["config.py"]],"plugin/_loader.py":[58,[]],"plugin/_schema_validator.py":[143,["plugin/_loader.py"]],"root_model.py":[157,["_internal/_model_construction.py","_internal/_repr.py","fields.py","main.py"]],"schema.py":[5,["_migration.py"]],"tools.py":[5,["_migration.py"]],"type_adapter.py":[801,["_internal/_config.py","_internal/_generate_schema.py","_internal/_mock_val_ser.py","_internal/_namespace_utils.py","_internal/_repr.py","_internal/_typing_extra.py","_internal/_utils.py","config.py","errors.py","json_schema.py","main.py","plugin/_schema_validator.py"]],"types.py":[3310,["_internal/_core_metadata.py","_internal/_discriminated_union.py","_internal/_fields.py","_internal/_internal_dataclass.py","_internal/_utils.py","_internal/_validators.py","_migration.py","annotated_handlers.py","errors.py","json_schema.py","warnings.py"]],"typing.py":[5,["_migration.py"]],"utils.py":[5,["_migration.py"]],"v1/__init__.py":[131,["v1/annotated_types.py","v1/class_validators.py","v1/config.py","v1/dataclasses.py","v1/decorator.py","v1/env_settings.py","v1/error_wrappers.py","v1/errors.py","v1/fields.py","v1/main.py","v1/networks.py","v1/parse.py","v1/tools.py","v1/types.py","v1/version.py"]],"v1/_hypothesis_plugin.py":[391,["v1/utils.py"]],"v1/annotated_types.py":[72,["v1/fields.py","v1/main.py","v1/typing.py"]],"v1/class_validators.py":[361,["v1/config.py","v1/errors.py","v1/fields.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/color.py":[494,["v1/errors.py","v1/typing.py","v1/utils.py"]],"v1/config.py":[191,["v1/fields.py","v1/main.py","v1/typing.py","v1/utils.py","v1/version.py"]],"v1/dataclasses.py":[500,["v1/class_validators.py","v1/config.py","v1/error_wrappers.py","v1/errors.py","v1/fields.py","v1/main.py","v1/typing.py","v1/utils.py"]],"v1/datetime_parse.py":[248,["v1/errors.py"]],"v1/decorator.py":[264,["v1/config.py","v1/errors.py","v1/main.py","v1/typing.py","v1/utils.py"]],"v1/env_settings.py":[350,["v1/config.py","v1/fields.py","v1/main.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/error_wrappers.py":[161,["v1/config.py","v1/json.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/errors.py":[646,["v1/typing.py"]],"v1/fields.py":[1253,["v1/class_validators.py","v1/config.py","v1/error_wrappers.py","v1/errors.py","v1/main.py","v1/schema.py","v1/types.py","v1/typing.py","v1/utils.py","v1/validators.py"]],"v1/generics.py":[400,["v1/class_validators.py","v1/fields.py","v1/main.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/json.py":[112,["v1/color.py","v1/main.py","v1/networks.py","v1/types.py"]],"v1/main.py":[1130,["v1/class_validators.py","v1/config.py","v1/error_wrappers.py","v1/errors.py","v1/fields.py","v1/json.py","v1/parse.py","v1/schema.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/mypy.py":[949,["v1/utils.py"]],"v1/networks.py":[747,["v1/config.py","v1/errors.py","v1/fields.py","v1/typing.py","v1/utils.py","v1/validators.py"]],"v1/parse.py":[66,["v1/types.py"]],"v1/schema.py":[1163,["v1/dataclasses.py","v1/fields.py","v1/json.py","v1/main.py","v1/networks.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/tools.py":[92,["v1/main.py","v1/parse.py","v1/types.py","v1/typing.py"]],"v1/types.py":[1205,["v1/dataclasses.py","v1/datetime_parse.py","v1/errors.py","v1/main.py","v1/typing.py","v1/utils.py","v1/validators.py"]],"v1/typing.py":[627,["v1/fields.py","v1/utils.py"]],"v1/utils.py":[807,["v1/config.py","v1/dataclasses.py","v1/errors.py","v1/fields.py","v1/main.py","v1/typing.py","v1/version.py"]],"v1/validators.py":[768,["v1/annotated_types.py","v1/config.py","v1/dataclasses.py","v1/datetime_parse.py","v1/errors.py","v1/fields.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/version.py":[38,[]],"validate_call_decorator.py":[116,["_internal/_generate_schema.py","_internal/_typing_extra.py","_internal/_validate_call.py","config.py","errors.py"]],"validators.py":[5,["_migration.py"]],"version.py":[113,["_internal/_git.py"]],"warnings.py":[122,["version.py"]]};
 const sample={'client.py':[12,['payload.py','settings.py']],'payload.py':[22,[]],'settings.py':[6,[]],'checkout.py':[36,['client.py','pricing.py']],'signup.py':[19,['client.py']],'sync.py':[24,['client.py','users.py']],'users.py':[28,['payload.py']],'orders.py':[19,['pricing.py','users.py']],'pricing.py':[16,[]],'notifications.py':[27,['users.py']],'reports.py':[15,['users.py','orders.py']],'test_client.py':[33,['client.py']],'test_users.py':[21,['users.py']],'test_orders.py':[26,['orders.py']],'test_payload.py':[16,['payload.py']],'test_signup.py':[14,['signup.py']]};
-let data,keys,sel,impact,focus=false,flat=false,inc=true,yaw=-.56,pitch=.62,z=1,w,h,polys=[],hover='',drag,positions;
+let data,keys,sel,impact,focus=false,flat=false,inc=true,yaw=-.48,pitch=.44,z=1,w,h,polys=[],hover='',drag,positions;
 const incoming=k=>custom?backlinks.get(k):keys.filter(i=>data[i][1].includes(k)),out=k=>data[k][1];
-const color=k=>custom&&result?k===sel?'#ffffff':result.direct.has(k)?'#ff936f':result.via.has(k)?'#ffd189':'#5079a5':k===sel?'#ff936f':incoming(sel).includes(k)?'#48debf':out(sel).includes(k)?'#ac95ff':'#5079a5';
+
 function pressed(id,v){el(id).setAttribute('aria-pressed',!!v)}
 function list(){let names=keys.filter(k=>k.toLowerCase().includes(el('search').value.toLowerCase()));el('file').replaceChildren(...names.map(k=>new Option(k,k)));if(names.length===1&&names[0]!==sel)el('file').insertBefore(new Option('Select match…','',true,true),el('file').firstChild);if(!names.length)el('file').add(new Option('No matching files',''));if(names.includes(sel))el('file').value=sel}
 function pick(k){if(!k)return;sel=k;el('search').value='';list();inc=!!incoming(sel).length;info()}
@@ -440,33 +472,69 @@ if(!el('rel').children.length)el('rel').textContent='No direct links in this dir
 el('rel').scrollTop=0;if(!custom){el('proof').textContent='';el('next').removeAttribute('target');el('next').textContent=impact?'Review customer patch →':'Trace an API change →';el('next').href=impact?'#audit':'#impact';
 el('context').innerHTML=impact?'<b>Why this matters</b> &nbsp; The customer endpoint changed from user_id to customer_id. Edit the outgoing JSON in client.py. Other modules still use user_id internally. This 16-file teaching model illustrates the change. The audit uses a separate recorded fixture.':'<b>Reading the map</b> &nbsp; Each tower represents a Python file. Taller towers contain more lines. Curves show direct imports involving the selected file. Static imports include type hints and can miss dynamic calls. &nbsp; <a target="_blank" rel="noopener" href="https://github.com/pydantic/pydantic/blob/v2.13.4/pydantic/'+sel+'">View source ↗</a>';
 }draw()}
-function draw(){
-if(!w||!data)return;
-const n=custom?Math.max(5,Math.ceil(Math.sqrt(keys.length))):impact?4:11, size=Math.min(w*.87,h*1.06)/(n*1.32)*z;
-const cos=Math.cos(yaw),sin=Math.sin(yaw),tilt=Math.sin(pitch),up=Math.cos(pitch);
-function project(x,y,v){return [w/2+size*(flat?x:x*cos-y*sin),h*(flat?.5:.59)+size*(flat?y:tilt*(x*sin+y*cos)-v*up)]}
-function poly(pts,fill,stroke){g.beginPath();pts.forEach(([x,y])=>g.lineTo(x,y));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.stroke()}}
-g.clearRect(0,0,w,h);g.lineWidth=.75;polys=[];
-for(let i=-18;i<=18;i++){poly([project(-18,i,0),project(18,i,0)],null,'#23364a');poly([project(i,-18,0),project(i,18,0)],null,'#23364a')}
-const order=keys.slice();let mid=Math.floor(keys.length/2);let j=custom?mid:order.indexOf(impact?'client.py':'main.py');[order[j],order[mid]]=[order[mid],order[j]];
-let points=Object.create(null);let blocks=order.map((k,i)=>{let x=i%n-(n-1)/2,y=Math.floor(i/n)-(Math.ceil(keys.length/n)-1)/2;
-if(!impact&&(!custom||n>8)){x+=(Math.floor(i%n/4)-1)*.48;y+=(Math.floor(i/n/4)-1)*.48}
-let v=.28+Math.min(2.6,Math.sqrt(data[k][0])*(impact?.22:.043));if(k===sel)v=Math.max(v,1.65);
-points[k]=project(x,y,v);return {x,y,k,v,depth:x*sin+y*cos}}).sort((a,b)=>a.depth-b.depth);
-const near=[sel,...incoming(sel),...out(sel)];
-for(let {x,y,k,v} of blocks){
-let c=color(k);if(focus&&!near.includes(k)&&!(custom&&result&&(result.direct.has(k)||result.via.has(k))))continue;
-let coords=[[-.36,-.36],[.36,-.36],[.36,.36],[-.36,.36]];
-let base=coords.map(([a,b])=>project(x+a,y+b,0)),top=coords.map(([a,b])=>project(x+a,y+b,v));
-let mark=hover===k||sel===k?'#fff':c;
+function renderCity(g,w,h,data,sel,{yaw=-.48,pitch=.44,z=1,flat=false,focus=false,hover='',indirect=false,reverse,scan,mini=false}={}){
+const keys=Object.keys(data),n=Math.ceil(Math.sqrt(keys.length)),rows=Math.ceil(keys.length/n),polys=[],points=new Map(),pads=new Map();
+const parents=k=>reverse?reverse(k):keys.filter(i=>data[i][1].includes(k));
+const first=new Set(parents(sel)),all=new Set([sel,...first]);
+for(const k of all)for(const p of parents(k))all.add(p);
+const color=k=>k===sel?'#ffb951':scan?scan.direct.has(k)?'#ff786b':scan.via.has(k)?'#bd9afa':'#729fc3':first.has(k)?'#56f5de':indirect&&all.has(k)?'#bd9afa':'#729fc3';
+let cos=Math.cos(yaw),sin=Math.sin(yaw),tilt=Math.sin(pitch),up=Math.cos(pitch);
+const gap=n>7?4:n>3?3:2,coord=(i,count)=>i+.94*Math.floor(i/gap)-(count-1+.94*Math.floor((count-1)/gap))/2;
+const X=2*coord(n-1,n)+1.5,Y=2*coord(rows-1,rows)+1.5;
+const scale=z*Math.min(w*.91/(flat?X:X*Math.abs(cos)+Y*Math.abs(sin)),h*.91/(flat?Y:(X*Math.abs(sin)+Y*Math.abs(cos))*tilt+3.85*up),mini?66:58);
+function proj(x,y,v=0){return [w/2+scale*(flat?x:x*cos-y*sin),h*.5+scale*(flat?y:tilt*(x*sin+y*cos)+(1.36-v)*up)]}
+function poly(pts,fill,stroke){g.beginPath();for(const p of pts)g.lineTo(...p);g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.stroke()}}
+g.clearRect(0,0,w,h);g.lineWidth=.7;
+for(let i=-44;i<=44;i+=2){poly([proj(-50,i),proj(50,i)],null,'#80afd01c');poly([proj(i,-50),proj(i,50)],null,'#80afd01c')}
+let order=keys.slice(),mid=Math.floor(rows/2)*n+Math.floor((n-1)/2),j=order.indexOf('main.py');
+if(j>=0&&mid<keys.length)[order[j],order[mid]]=[order[mid],order[j]];
+const blocks=order.map((k,i)=>{
+let a=i%n,b=Math.floor(i/n),x=coord(a,n),y=coord(b,rows),id=Math.floor(a/gap)+'/'+Math.floor(b/gap);
+let pad=pads.get(id)||[x,y,x,y];pad[2]=Math.max(pad[2],x);pad[3]=Math.max(pad[3],y);pads.set(id,pad);
+const v=Math.max(k===sel?2.6:0,.42+Math.min(3.2,Math.sqrt(data[k][0])*(keys.length<24?.2:.069)));
+points.set(k,proj(x,y,v));return {x,y,k,v,d:x*sin+y*cos}
+}).sort((a,b)=>a.d-b.d);
+for(let [a,b,c,d] of pads.values()){
+let slab=t=>[[a-.62,b-.62],[c+.62,b-.62],[c+.62,d+.62],[a-.62,d+.62]].map(([x,y])=>proj(x,y,t));
+poly(slab(-.24),'#051021');poly(slab(0),'#153650','#436080')}
+for(const {x,y,k,v} of blocks){
+let c=color(k),lit=c!=='#729fc3';
+if(focus&&!lit&&!data[sel][1].includes(k))continue;
+const square=t=>[[-.391,-.391],[.391,-.391],[.391,.391],[-.391,.391]].map(([a,b])=>proj(x+a,y+b,t));
+let base=square(0),top=square(v);
 if(!flat)for(let i=0;i<4;i++){let j=(i+1)%4;if(base[j][0]>=base[i][0])continue;
-let face=[base[i],base[j],top[j],top[i]];poly(face,c,mark);poly(face,i%2?'#04112488':'#06142644');polys.push([k,face])}
-poly(top,c,mark);polys.push([k,top]);if(k===sel||k===hover){g.lineWidth=2;poly(top,null,'white');g.lineWidth=.75}
+let face=[base[i],base[j],top[j],top[i]];
+poly(face,k===sel?'#fa8834':c);poly(face,k===sel?(i%2?'#982b0055':'#98390011'):i%2?'#00173499':'#04214468');
+polys.push([k,face]);g.strokeStyle='#d4f8ff29';g.beginPath();for(let t=.25;t<v;t+=.25){g.moveTo(base[i][0],base[i][1]-scale*t*up);g.lineTo(base[j][0],base[j][1]-scale*t*up)}g.stroke()}
+if(lit){g.shadowColor=c;g.shadowBlur=10}poly(top,c,k===hover||k===sel?'white':'#b0eaff44');g.shadowBlur=0;polys.push([k,top]);
 }
-const wires=custom&&result?[...result.via].map(([k,parent])=>[parent,k]):[...new Set(near.slice(1))].map(k=>[sel,k]);
-for(let [from,k] of wires){let [x,y]=points[from];let [u,v]=points[k];g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+u)/2,Math.min(y,v)-Math.min(85,size*1.6),u,v);g.strokeStyle=color(k)+(wires.length>55?'65':'b5');g.lineWidth=1.3;g.stroke();g.fillStyle=color(k);g.beginPath();g.arc(u,v,3,0,7);g.fill()}
-let name=hover||sel;let [a,b]=points[name];g.font='bold 12px monospace';let tw=Math.min(w-6,g.measureText(name).width+20),l=Math.max(3,Math.min(w-tw-3,a-tw/2)),t=Math.max(34,Math.min(h-36,b-45));g.fillStyle='#08111ff5';g.fillRect(l,t,tw,28);g.strokeStyle=color(name);g.strokeRect(l,t,tw,28);g.fillStyle='#fff';g.fillText(name,l+10,t+18,tw-20);
+const wires=scan?[...scan.via].map(([k,parent])=>[parent,k]):[...first].map(k=>[sel,k]);
+for(const [from,k] of wires){let [x,y]=points.get(from),[u,v]=points.get(k);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+u)/2,Math.min(y,v)-Math.min(90,scale*2),u,v);g.strokeStyle=color(k)+(wires.length>35?'50':'96');g.lineWidth=1.2;g.stroke();g.fillStyle='#eaffff';g.beginPath();g.arc(u,v,2,0,7);g.fill()}
+if(!mini){let name=hover||sel,[a,b]=points.get(name),label=name.split('/').pop();g.font='bold 12px monospace';let tw=Math.min(w-6,g.measureText(label).width+20),l=Math.max(3,Math.min(w-tw-3,a-tw/2)),t=Math.max(3,Math.min(h-34,b-52));g.fillStyle='#ffc96b';g.beginPath();g.roundRect(l,t,tw,25,5);g.fill();g.fillStyle='#302313';g.fillText(label,l+10,t+17,tw-20)}
+return {polys,direct:first.size,extra:all.size-first.size-1}
 }
+function draw(){
+if(!w||!h||!data||!sel)return;
+const scan=custom&&result,indirect=el('indirect').checked;
+const r=renderCity(g,w,h,data,sel,{yaw,pitch,z,flat,focus,hover,indirect,reverse:incoming,scan});polys=r.polys;
+let tag=[sel,r.direct,r.extra,!!scan,indirect,custom,impact,keys.length,custom&&workspace.slug].join('|');
+if(el('summaryCity').dataset.tag===tag)return;
+el('summaryCity').dataset.tag=tag;
+el('titleText').textContent=custom?workspace.slug:impact?'Customer API':'Pydantic / 2.13.4';
+el('cityStats').textContent=keys.length+' files · '+keys.reduce((n,k)=>n+data[k][1].length,0)+' imports · '+keys.reduce((n,k)=>n+data[k][0],0).toLocaleString()+' lines';
+el('moreCity').hidden=!!scan;
+let note=r.direct?'Review the '+r.direct+' direct importer'+(r.direct===1?'':'s')+' first.':'No direct importers found in this snapshot.';
+el('summaryCity').replaceChildren(Object.assign(document.createElement('b'),{textContent:sel}),note);
+el('whyCity').innerHTML='<b>What could break?</b>'+note+' '+r.extra+' additional files depend on this file indirectly. Static imports alone cannot prove a runtime failure.';
+el('citySource').hidden=custom||impact;
+if(!custom&&!impact)el('citySource').href='https://github.com/pydantic/pydantic/blob/v2.13.4/pydantic/'+sel;
+const labels=scan?['Selected','Direct match','Possible downstream','Other files']:['Selected','Imports it',indirect?'Indirect':'','Other files'];
+document.querySelector('.legend').innerHTML=labels.map((t,i)=>t?'<span><i style="background:'+['#ffb951',scan?'#ff786b':'#56f5de','#bd9afa','#729fc3'][i]+'"></i>'+t+'</span>':'').join('');
+}
+function expandCity(open){el('board').classList.toggle('expanded',open);el('expandCity').textContent=open?'Close':'Expand';resize()}
+el('expandCity').onclick=()=>expandCity(!el('board').classList.contains('expanded'));
+el('indirect').onchange=draw;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&el('board').classList.contains('expanded'))expandCity(false)});
 function resize(){w=ctx.clientWidth;h=ctx.clientHeight;let r=Math.min(devicePixelRatio,2);ctx.width=w*r;ctx.height=h*r;g.setTransform(r,0,0,r,0,0);draw()}
 new ResizeObserver(resize).observe(ctx);
 function hit(e){let X=e.offsetX,Y=e.offsetY;for(let i=polys.length-1;i>=0;i--){let [k,p]=polys[i],inside=false;for(let j=0,m=p.length-1;j<p.length;m=j++){let [a,b]=p[j],[c,d]=p[m];if((b>Y)!=(d>Y)&&X<(c-a)*(Y-b)/(d-b)+a)inside=!inside}if(inside)return k}return ''}
@@ -478,7 +546,7 @@ ctx.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.1:.9)};
 el('plus').onclick=()=>zoom(1.15);el('out').onclick=()=>zoom(.87);
 function view(){hover='';pressed('flat',flat);pressed('city',!flat);pressed('focus',focus);el('hint').textContent=(flat?'':'Drag to rotate · ')+'Scroll to zoom · Select a file';draw()}
 el('city').onclick=()=>{flat=false;view()};el('flat').onclick=()=>{flat=true;view()};el('focus').onclick=()=>{focus=!focus;view()};
-function reset(){yaw=-.56;pitch=.62;focus=flat=false;z=1;view()}
+function reset(){yaw=-.48;pitch=.44;focus=flat=false;z=1;view()}
 el('reset').onclick=reset;el('file').onchange=e=>pick(e.target.value);el('search').oninput=list;el('search').onkeydown=e=>{if(e.key==='Enter')pick(el('file').value||el('file').options[1]?.value)};
 el('incoming').onclick=()=>{inc=true;info()};el('outgoing').onclick=()=>{inc=false;info()};
 document.querySelector('aside a[href="#explore"]').onclick=e=>{if(workspace){e.preventDefault();location.hash='repo'}};document.querySelector('aside a[href="#impact"]').onclick=e=>{if(workspace){e.preventDefault();location.hash='repo';el('analysis').scrollIntoView();el('oldVal').focus()}};el('project').onchange=e=>location.hash=e.target.value;
@@ -575,7 +643,7 @@ el('tryFlask').onclick=async()=>{
  msg((pass?'Flask example passed. ':'Counts differ from the sample. ')+'Expected 4 direct and 3 downstream. '+workspace.status,!pass)
 };
 
-function route(){
+function route(){el('board').classList.remove('expanded');el('summaryCity').dataset.tag='';
 let key=location.hash.slice(1);if(key==='repo'&&!workspace)key='explore';if(!['explore','impact','audit','guide','repo','tests','migration','bench'].includes(key))key='migration';el('studio').hidden=key!=='migration';el('bench').hidden=key!=='bench';
 document.querySelectorAll('aside a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+(key==='repo'?'explore':key));if(a.hash==='#'+(key==='repo'?'explore':key))el('crumb').textContent=a.textContent});
 el('audit').hidden=key!=='audit';el('guide').hidden=key!=='guide';el('lab').hidden=key!=='tests';el('explorer').hidden=['audit','guide','tests','migration','bench'].includes(key);
@@ -583,7 +651,7 @@ if(!el('explorer').hidden){custom=key==='repo';impact=key==='impact';el('analysi
 el('heading').textContent=impact?'Impact of POST /customers':'3D codebase explorer';
 el('desc').textContent=impact?'Trace the change through a simulated customer service.':'Pydantic 2.13.4  /  '+keys.length+' Python files  /  '+Object.values(data).reduce((s,v)=>s+v[1].length,0)+' internal import links';
 document.querySelector('.legend').innerHTML=['Selected file','Imports selected','Used by selected','Other files'].map((t,i)=>'<span><i style="background:'+['#ff936f','#48debf','#ac95ff','#5079a5'][i]+'"></i>'+t+'</span>').join('');
-if(custom){el('desc').textContent=workspace.slug+(workspace.prefix?'/'+workspace.prefix:'')+' / '+keys.length+' files / '+Object.values(data).reduce((a,v)=>a+v[1].length,0)+' inferred import links';display()}hover='';pick(custom?workspace.initial:impact?'client.py':'main.py');reset();resize()}
+if(custom){el('desc').textContent=workspace.slug+(workspace.prefix?'/'+workspace.prefix:'')+' / '+keys.length+' files / '+Object.values(data).reduce((a,v)=>a+v[1].length,0)+' inferred import links';display()}hover='';pick(custom?workspace.initial:impact?'client.py':'main.py');reset();expandCity(key==='explore'&&innerWidth>900&&innerHeight>580)}
 window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);route();
 el('local').onclick=()=>{location.hash='audit';el('own').click()};
