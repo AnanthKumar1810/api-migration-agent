@@ -2,7 +2,9 @@
 
 **A read-only MCP tool for coding agents that check API migration handoffs.** A developer approves a patch, the tests pass, and someone edits one more line. A green test summary still looks convincing. API Migrant checks whether the files in front of the agent match the review and recorded checks.
 
-[Open the interactive demo](https://raw.githack.com/AnanthKumar1810/api-migration-agent/3b4f2484e0e70d048397ebaaab48130183a90900/agent-stack-48/index.html) · [Submission details](SUBMISSION.md) · [Studio producer](../migration-studio/README.md)
+[Open the interactive demo](https://raw.githack.com/AnanthKumar1810/api-migration-agent/2a629073fa2fcfe5de972a244aedfa442ae635e2/agent-stack-48/index.html) · [Submission details](SUBMISSION.md) · [Studio producer](../migration-studio/README.md)
+
+Start with **Try invoice sample** to follow a Python request from contract comparison through patch export. The browser loads Pyodide and the Python engine for static checks. Open [Patch review](https://raw.githack.com/AnanthKumar1810/api-migration-agent/2a629073fa2fcfe5de972a244aedfa442ae635e2/agent-stack-48/index.html#audit) to check the separate customer example with recorded test evidence.
 
 ## Try the workflow
 
