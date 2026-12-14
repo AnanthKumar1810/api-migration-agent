@@ -1,27 +1,104 @@
-# API Migrant | Agent Stack 48
+# API Migrant
 
-**Track 02 - Tools & Toolkits for AI Agents.** Check a migration patch against its approval, test evidence and activity log before a coding agent hands it to a developer.
+**[Open the public live demo](https://raw.githack.com/AnanthKumar1810/api-migration-agent/1609a3c5fc4e83653f3fbd618d3eb63a166a920d/agent-stack-48/index.html)** · **[Run the 10 test cases](https://raw.githack.com/AnanthKumar1810/api-migration-agent/1609a3c5fc4e83653f3fbd618d3eb63a166a920d/agent-stack-48/index.html#tests)** · [Review a patch](https://raw.githack.com/AnanthKumar1810/api-migration-agent/1609a3c5fc4e83653f3fbd618d3eb63a166a920d/agent-stack-48/index.html#audit)
 
-[Interactive demo](https://raw.githack.com/AnanthKumar1810/api-migration-agent/agent-stack-48/agent-stack-48/index.html) | [MCP setup and architecture](agent-stack-48/README.md) | [Submission and build history](agent-stack-48/SUBMISSION.md)
+API Migrant helps developers answer two questions before an API upgrade. **Which files might break? Does the patch in front of me match the one I approved and tested?**
 
-Run the offline workflow with Node.js 22+ from this branch.
+Start in the browser without an account, installation or model key. If RawGitHack shows a confirmation page, choose **Open the page**.
+
+[Quick start](#quick-start) · [Explore a repository](#explore-a-repository) · [Test cases](#test-cases) · [Connect a coding agent](#connect-a-coding-agent) · [Run Migration Studio locally](#run-migration-studio-locally) · [Results](#results) · [Project map](#project-map)
+
+## Quick start
+
+1. Open [Test cases](https://raw.githack.com/AnanthKumar1810/api-migration-agent/1609a3c5fc4e83653f3fbd618d3eb63a166a920d/agent-stack-48/index.html#tests) and click **Run all 10 tests**. Expect **10 passed, 0 failed**.
+2. Click **Inspect** beside **Endpoint rename**. The sample checkout app calls `/customers` in `client.py`. The proposed replacement is `/v2/customers`. The explorer highlights one direct match and four files that depend on it.
+3. Select `web.py`. The inspector traces its imports through `checkout.py` to `client.py`. Start the edit in the client. Use the other files to decide what to test.
+4. Return to **Test cases** and inspect **Edited after approval**. The developer approved `customer_id`, but someone changed the patch to `account_id`. The audit reports **Handoff blocked** because the earlier results belong to a different patch.
+
+These examples use synthetic files. For a real repository, choose **Run Flask example** at the bottom of the test page. It imports [20 files from Flask’s tutorial](https://github.com/pallets/flask/tree/49943b5a94413a530761350f04e896f76e8d620e/examples/tutorial) and looks for `/login`. Expect **4 matching files and 3 possible downstream files**. Select `tests/test_factory.py` to see how it reaches the route in `flaskr/auth.py` through `flaskr/__init__.py`.
+
+## Explore a repository
+
+The [public explorer](https://raw.githack.com/AnanthKumar1810/api-migration-agent/1609a3c5fc4e83653f3fbd618d3eb63a166a920d/agent-stack-48/index.html) opens with a snapshot of Pydantic 2.13.4. Each tower represents a file. Taller towers contain more lines. Select a tower to see which modules it imports and which files import it.
+
+1. Paste a public GitHub URL such as `https://github.com/pallets/flask` and select **Explore repository**. You can also paste a branch or folder URL. Check the scan count before interpreting the map.
+2. Under **API change**, choose an input from the table below. Select **Show impact**.
+3. Select a result to inspect the matching line or follow the import path. **Focus links** hides unrelated files. Use **2D map** if towers overlap.
+4. Choose **View on GitHub** to inspect the source at the scanned commit. **Export report** saves the results as JSON.
+
+| Question | What to enter | What to inspect |
+| --- | --- | --- |
+| Where do we use this route? | **Endpoint**, for example `/login` | Matching route definitions, requests, tests and documentation |
+| Who uses the old field? | **Field or symbol**, for example `user_id` | Exact token matches, excluding longer names such as `user_ids` |
+| What depends on this file? | Select a file, then **Selected module** | Direct and indirect importers |
+| What changed between API versions? | Expand **Compare two OpenAPI JSON files**, choose both files, then **Compare** | Select a removed path, changed operation or named schema change to trace it |
+
+**How to read an impact result.** A direct match means the text occurs in a scanned file. A downstream result means the explorer found an import path to a match. Either can be harmless. A test may mention the route intentionally, and a caller may never use the affected function. The replacement field labels your proposed change. The browser does not rewrite the project or run its code.
+
+**Coverage.** The browser reads public files directly from GitHub. Each scan covers up to 240 files, 256 KiB per file and 9 MiB total. The importer filters file types and skips common generated and vendor paths. If the map is partial, select a smaller folder. GitHub rate limits can interrupt imports. Import detection varies by language and can miss aliases, dynamic imports and URLs assembled at runtime. The OpenAPI comparison accepts JSON files up to 2 MiB each and covers a subset of contract changes.
+
+## Test cases
+
+[Run all ten examples](https://raw.githack.com/AnanthKumar1810/api-migration-agent/1609a3c5fc4e83653f3fbd618d3eb63a166a920d/agent-stack-48/index.html#tests) or choose **Run** beside a single case. **Inspect** opens the underlying example. A blocked handoff counts as a pass when the evidence should fail validation.
+
+| Example | Expected result | What it checks |
+| --- | --- | --- |
+| Endpoint rename | 1 direct, 4 downstream | Trace `/customers` through the checkout app |
+| Exact field name | 1 direct, 4 downstream | Keep `user_ids` separate from `user_id` |
+| Shared Python module | 1 selected, 2 downstream | Find both importers of `checkout.py` |
+| TypeScript endpoint | 1 direct, 1 downstream | Distinguish the request to `/payments` from the import of `./payments` |
+| Unrelated path | 0 direct, 0 downstream | Avoid matching `/customers-old` to `/customers` |
+| OpenAPI removal | 1 direct, 4 downstream | Trace a path removed from the new contract |
+| Approved patch | Ready for human review | The patch matches the approval and recorded checks |
+| Edited after approval | Handoff blocked | The patch changed after approval |
+| Approval missing | Developer action needed | The proposal still needs authorization |
+| Wrong activity log | Handoff blocked | The log comes from a different review |
+
+## Connect a coding agent
+
+The **Agent Stack 48** submission is a read-only [Model Context Protocol (MCP) toolkit](agent-stack-48/README.md). Its `audit_migration` tool checks whether the patch, review JSON and activity log describe the same approved change. A coding agent can use the receipt to decide whether to stop, request approval or send the patch to a reviewer.
+
+With Git and **Node.js 22+**, run the following commands. The demo and tests need no package installation or model key.
 
 ```sh
+git clone --branch agent-stack-48 --single-branch https://github.com/AnanthKumar1810/api-migration-agent.git
+cd api-migration-agent
 node agent-stack-48/demo.mjs
 node --test agent-stack-48/audit.test.mjs
 ```
 
-The competition toolkit lives in [agent-stack-48](agent-stack-48/). The following guide covers the existing producer that supplies the examples.
+The demo starts the MCP server and exercises three decisions. The separate Node test suite contains 14 checks.
 
----
+| Receipt | Next action |
+| --- | --- |
+| `ready_for_review` | Send the patch and evidence to a developer. The developer decides whether to apply it. |
+| `invalid_evidence` | Stop and request matching exports. |
+| `needs_human_review` | Ask the developer to review the proposal or authorize missing checks. |
 
-# API Migration Agent
+For your own files, open [Patch review](https://raw.githack.com/AnanthKumar1810/api-migration-agent/1609a3c5fc4e83653f3fbd618d3eb63a166a920d/agent-stack-48/index.html#audit), choose **Open local files** and select the review JSON, patch and activity JSONL from one Studio run. Each file stays in the browser and can be up to 2 MiB. Choose **Save JSON** to download the receipt.
 
-**Migration Studio helps Python developers trace an OpenAPI change to a specific HTTP request, review a proposed patch and check it before touching their repository.**
+The audit checks recorded evidence without rerunning the tests. Matching hashes alone cannot prove who approved a patch. If you have a trusted review digest from an independent source, supply it to detect replacement of the entire bundle.
 
-[Run locally](#run-locally) · [Try two examples](#try-two-examples) · [What you approve](#what-you-approve) · [How it works](#how-it-works) · [Results](#results) · [Project map](#project-map)
+[Configure an MCP client](agent-stack-48/README.md#connect-an-agent) · [Tool implementation](agent-stack-48/audit.mjs) · [Submission and build history](agent-stack-48/SUBMISSION.md)
 
-Python 3.12+ · OpenAPI 3.0 JSON · Local browser UI · No model key required
+## Run Migration Studio locally
+
+Use the local Python app to **prepare a patch** from two OpenAPI 3.0 JSON contracts and a Python source snapshot. The public explorer helps you decide where to look. Studio lets you review an edit, approve a test plan and export the evidence for the MCP audit.
+
+Use **Python 3.12 or newer**. If you already cloned the project for the MCP demo, run `cd migration-studio` from the repository root and skip to the last command. Otherwise, start here.
+
+```sh
+git clone --branch agent-stack-48 --single-branch https://github.com/AnanthKumar1810/api-migration-agent.git
+cd api-migration-agent/migration-studio
+python server.py --open --port 0
+```
+
+On Windows you can substitute `py -3.12` for `python`. If the browser stays closed, open the printed `http://127.0.0.1` address including its port. Press Ctrl+C to stop the server.
+
+**Windows without Python**  
+Download the [packaged 1.6 release](downloads/API_Migration_Agent_1_6_Windows.zip), extract it and run `Start.cmd`. That package predates the explorer. Use the source commands above for the screens shown here.
+
+No Linux setup is needed to analyze files, inspect a diff or explore dependencies. Running custom application tests requires qualified Linux isolation. [Setup and troubleshooting](migration-studio/README.md)
 
 ## One rename, two matching keys
 
@@ -48,31 +125,7 @@ The amount stays intact. The helper and metadata stay untouched. The trade-off i
 
 ![Review of the invoice patch in client.py with the candidate checks beside the diff](migration-studio/docs/images/review.png)
 
-## Run locally
-
-For this branch, including Codebase Explorer, use Python 3.12 or newer. The app includes its runtime dependencies. From a terminal with Git installed, run
-
-```bash
-git clone --branch feature/adaption-migration-review --single-branch https://github.com/AnanthKumar1810/api-migration-agent.git
-cd api-migration-agent/migration-studio
-python server.py --open --port 0
-```
-
-On Windows you can substitute `py -3.12` for `python`. If the browser stays closed, open the printed `http://127.0.0.1` address including its port. Press Ctrl+C to stop the server.
-
-**Windows without Python** — Download the [packaged 1.6 release](downloads/API_Migration_Agent_1_6_Windows.zip), extract it and run `Start.cmd`. That package predates the explorer. Use the source commands above for the screens shown here.
-
-No Linux setup is needed to analyze files, inspect a diff or explore dependencies. Running custom application tests requires qualified Linux isolation. [Setup and troubleshooting](migration-studio/README.md)
-
-## Optional mapping advice
-
-[Configure Adaption, train a reviewer and compare results](migration-studio/docs/ADAPTION.md) · [Run the OxCode development task](migration-studio/docs/ADAPTION.md#use-oxcode-for-a-development-task)
-
-You can inspect the proposed model input without an account. After analysis, open **View contract and source evidence → Preview shared fields**. Studio shows the current and replacement fields side by side. Expand **Exact metadata JSON** to inspect every field the reviewer would receive. This preview stays on your computer.
-
-With a model configured, the preview is under **Get mapping advice**. You authorize one request for selected contract metadata. Studio checks suggestions against the current finding. For a nested response you can copy a suggestion into a draft, check its units and explain the business rule yourself. You still control every mapping, patch approval and test run.
-
-## Try two examples
+## Try two examples in Studio
 
 For a quick walkthrough, open [review/index.html](review/index.html) in a browser after cloning. Switch between a reviewed invoice rename and a missing business value. This offline guide uses recorded examples. Launch Studio with the command above to run the analysis and tests yourself.
 
@@ -104,7 +157,17 @@ Once you select **Analyze changes**, the agent compares the contracts, finds aff
 | Checks that the approved version is still current. | **Confirm the run separately.** Approving the patch does not start tests. Changing the patch, mapping or test plan requires fresh approval. |
 | Makes the patch and review evidence available for download. | **You decide whether to apply it.** The agent never writes to your original repository, merges a change or deploys it. |
 
+## Optional mapping advice
+
+[Configure Adaption, train a reviewer and compare results](migration-studio/docs/ADAPTION.md) · [Run the OxCode development task](migration-studio/docs/ADAPTION.md#use-oxcode-for-a-development-task)
+
+You can inspect the proposed model input without an account. After analysis, open **View contract and source evidence → Preview shared fields**. Studio shows the current and replacement fields side by side. Expand **Exact metadata JSON** to inspect every field the reviewer would receive. This preview stays on your computer.
+
+With a model configured, the preview is under **Get mapping advice**. You authorize one request for selected contract metadata. Studio checks suggestions against the current finding. For a nested response you can copy a suggestion into a draft, check its units and explain the business rule yourself. You still control every mapping, patch approval and test run.
+
 ## How it works
+
+This diagram covers the local Studio workflow. The MCP tool checks the exported files after the run.
 
 ```mermaid
 flowchart TD
@@ -125,7 +188,7 @@ flowchart TD
 
 ![Invoice impact map with client.py selected and linked to payloads.py](migration-studio/docs/images/impact.png)
 
-Open **Explore codebase** to follow imports and callers, inspect source or compare proposed links. In this view the red building marks the directly affected request. A connection is a reason to inspect a file, not permission to change it. [Explorer controls and limitations](migration-studio/EXPLORER.md)
+Open **Explore codebase** to follow imports and callers, inspect source or compare proposed links. In this view the red building marks the directly affected request. Follow each connection to decide which callers need regression tests. [Explorer controls and limitations](migration-studio/EXPLORER.md)
 
 ### Bring your own project
 
@@ -141,6 +204,8 @@ Select two OpenAPI 3.0 JSON contracts and a focused Python folder of at most **3
 See the [support matrix](migration-studio/SUPPORT.md) for exact restrictions.
 
 ## Results
+
+The browser examples check the explorer and audit decisions. The benchmark below measures how the local Python engine edits code. Each suite answers a different question.
 
 [Consolidated test results and branch history](migration-studio/docs/RELEASE_CHECKS.md)
 
@@ -174,6 +239,8 @@ python -m unittest tests_engine tests_explorer tests_benchmark
 
 | If you want to… | Start here |
 | --- | --- |
+| Try the public explorer or inspect its source | [Live demo](https://raw.githack.com/AnanthKumar1810/api-migration-agent/1609a3c5fc4e83653f3fbd618d3eb63a166a920d/agent-stack-48/index.html) · [Browser code](agent-stack-48/index.html) |
+| Connect an agent or rerun the audit tests | [MCP guide](agent-stack-48/README.md) · [Server](agent-stack-48/mcp.mjs) · [Tests](agent-stack-48/audit.test.mjs) |
 | Install Studio or run maintained tests | [Operator guide](migration-studio/README.md) |
 | Understand the HTTP server, approvals and persistence | [Architecture](migration-studio/ARCHITECTURE.md) · [server.py](migration-studio/server.py) |
 | Follow analysis through validation | [engine.py](migration-studio/engine.py) · [shared_payloads.py](migration-studio/shared_payloads.py) · [candidate_validation.py](migration-studio/candidate_validation.py) |
@@ -181,4 +248,4 @@ python -m unittest tests_engine tests_explorer tests_benchmark
 | Investigate verification | [Isolation code](migration-studio/isolated_verification.py) · [Evidence](migration-studio/evidence/) |
 | Navigate earlier versions and the original CLI | [Documentation index](docs/README.md) |
 
-The maintained browser application lives in **migration-studio/**. Root-level phase guides, the separate CLI and prior release archives document earlier work.
+The public web demo and audit toolkit live in **agent-stack-48/**. The local Python application lives in **migration-studio/**. Root-level phase guides, the separate CLI and prior release archives document earlier work.
