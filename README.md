@@ -20,3 +20,7 @@ The separate `src/api_migration/` CLI and numbered phase documents are historica
 Results cover supplied checks and declared fixtures only. Synthetic tests are not generalized migration accuracy, production readiness, live API validation or authenticated audit evidence. Model assistance remains optional and constrained to the deterministic expected patch.
 
 Current UI qualification: 12 DOM interaction scenarios with actual HTTP and WSL, and 47 targeted backend regressions. The 1.5 full 149-test run remains historical. Visual browser, native file-picker and screen-reader inspection were unavailable; see the current report for exact scope.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE). Third-party components retain their own licenses.
