@@ -117,19 +117,19 @@ section,.pad,.upload,.stats div,details pre, .tabs button:not([aria-pressed=true
 <div class="space"></div><button id="local">Open local files</button>
 </aside><div id="shell"><div id="top"><div>Migration Studio &nbsp; / &nbsp; <b id="crumb"></b></div><span>● &nbsp; Browser workspace</span></div>
 <main><div id="explorer">
-<div class="intro"><div><h1 id="heading">3D codebase explorer</h1><p id="desc"></p></div><select aria-label="Choose project" id="project"><option value="explore">Pydantic 2.13.4 · 105 files</option><option value="impact">Customer API · Guided example</option></select></div>
+<div class="intro"><div><h1 id="heading">3D codebase explorer</h1><p id="desc" style="overflow-wrap:anywhere"></p></div><select aria-label="Choose project" id="project"><option value="explore">Pydantic 2.13.4 · 105 files</option><option value="impact">Customer API · Guided example</option></select></div>
 <div id="loader">
-<form id="repoForm"><input type="url" id="repoUrl" required aria-label="Public GitHub URL" placeholder="Paste a public GitHub URL, e.g. https://github.com/pallets/flask" maxlength="600"><button class="go" id="build">Explore repository</button><button type="button" id="stop" hidden>Cancel</button></form>
+<form id="repoForm"><input type="url" id="repoUrl" required aria-label="Public GitHub URL" placeholder="Paste a public GitHub URL, e.g. https://github.com/pallets/flask" maxlength="600"><select id="scope" hidden aria-label="Repository folder" style="max-width:min(260px,100%)"></select><button class="go" id="build">Explore repository</button><button type="button" id="stop" hidden>Cancel</button></form>
 <div id="loadMsg" role="status">Public repositories only. Source is read directly from GitHub in your browser.</div></div>
 <div id="analysis" hidden>
 <div class="strip"><b>API change</b><button id="clearAnalysis">Clear highlights</button><button id="exportReport">Export report</button></div>
 <form id="changeForm"><select id="kindChange" aria-label="Change type"><option value="path">Endpoint</option><option value="field">Field or symbol</option><option value="module">Selected module</option></select><input id="oldVal" aria-label="Current API" placeholder="/customers" list="suggestions" required maxlength="180"><datalist id="suggestions"></datalist><input id="newVal" aria-label="Replacement" placeholder="Replacement (optional)" maxlength="180"><button class="go">Show impact</button></form>
 <div id="explain"></div><div id="matches" class="strip"></div>
 <details id="compare"><summary>Compare two OpenAPI JSON files</summary><div class="strip"><label>Current spec<input type="file" id="specA" accept=".json"></label><label>New spec<input type="file" id="specB" accept=".json"></label><button id="diffSpecs">Compare</button></div><div id="specMsg" role="status"></div><select hidden id="specResult" aria-label="Detected API changes"></select></details>
-</div><div id="board"><div id="view"><div class="tools"><button id="city">3D city</button><button id="flat">2D map</button><div style="flex:1"></div><button id="focus">Focus links</button><button id="reset">Reset view</button></div>
-<div id="scene"><canvas aria-label="Interactive Python dependency map. Use the file list to select any module." tabindex="0"></canvas><div id="hint">Drag to rotate · Scroll to zoom · Select a file</div><div id="zoom"><button aria-label="Zoom out" id="out">−</button><button aria-label="Zoom in" id="plus">+</button></div></div>
+</div><div id="board" style="scroll-margin-top:-95px"><div id="view"><div class="tools"><button id="city">3D city</button><button id="flat">2D map</button><div style="flex:1"></div><button id="focus">Focus links</button><button id="reset">Reset view</button></div>
+<div id="scene"><canvas aria-label="Interactive file dependency map. Use the file list to select any module." tabindex="0"></canvas><div id="hint">Drag to rotate · Scroll to zoom · Select a file</div><div id="zoom"><button aria-label="Zoom out" id="out">−</button><button aria-label="Zoom in" id="plus">+</button></div></div>
 <div class="legend"></div></div>
-<div id="ins"><label for="search" class="ey">File inspector</label><input type="search" placeholder="Find a Python file…" id="search" style="margin-top:12px"><select aria-label="Choose file" id="file"></select><div id="info"></div><pre id="proof"></pre><div class="strip"><button id="incoming">Imported by</button><button id="outgoing">Imports</button></div><div id="rel"></div><a id="next" class="go"></a></div></div>
+<div id="ins"><label for="search" class="ey">File inspector</label><input type="search" placeholder="Find a file…" id="search" style="margin-top:12px"><select aria-label="Choose file" id="file"></select><div id="info"></div><pre id="proof"></pre><div class="strip"><button id="incoming">Imported by</button><button id="outgoing">Imports</button></div><div id="rel"></div><a id="next" class="go"></a></div></div>
 <div id="context"></div></div>
 <div id="guide" hidden><h1>Connect a coding agent</h1><p>API Migrant checks a proposed patch against the developer’s approval, activity log and recorded tests. The agent returns a receipt for human review.</p><section><h2>1. Try the offline audit</h2><p>Use Node.js 22 or later. Run these commands from a terminal with Git installed.</p><pre>git clone -b agent-stack-48 --single-branch https://github.com/AnanthKumar1810/api-migration-agent.git
 cd api-migration-agent
@@ -186,7 +186,7 @@ const sourceRE=/\.(?:[cm]?[jt]sx?|pyi?|go|rs|java|scala|kt[s]?|c|h|cpp|cc|hpp|cs
 function graphOf(src){
  const graph=Object.create(null),suffix=new Map();
  for(const f of Object.keys(src)){
-  graph[f]=[src[f].split(/\r?\n/).length,[]];
+  graph[f]=[src[f]?src[f].split(/\r?\n/).length:0,[]];
   const stem=f.replace(/\.[^.]+$/,'').replace(/\/(index|__init__)$/,'');
   for(const k of [f,stem]){let parts=k.split('/');for(let i=0;i<Math.min(parts.length,25);i++){
    let path=parts.slice(i).join('/');suffix.set(path,suffix.has(path)&&suffix.get(path)!==f?null:f)
@@ -245,9 +245,12 @@ async function getJSON(url,signal,optional=false){
  if(!r.ok)throw Error([403,429].includes(r.status)?'GitHub has limited requests. Please try again later.':r.status===404?'Repository or branch not found. Check that it is public.':'GitHub returned '+r.status+'. Check the repository URL or try again.');
  return r.json()
 }
+let cachedTree,electedScope=false;
+el('repoUrl').oninput=()=>{el('scope').hidden=true};
+el('scope').onchange=()=>{electedScope=true;el('repoForm').requestSubmit();electedScope=false};
 async function loadRepo(value,signal){
  let {slug,rest,mode}=parseURL(value),root='https://api.github.com/repos/'+slug;
- let head,prefix='';
+ let head,prefix='',tree,sha; if(!el('scope').hidden&&cachedTree?.value===value&&electedScope){({sha,tree}=cachedTree);prefix=el('scope').value}else{
  msg('Resolving '+slug+' on GitHub…');
  if(!rest.length)head=await getJSON(root+'/commits/HEAD',signal);
  else for(let n=1;n<=Math.min(rest.length,8);n++){
@@ -255,21 +258,33 @@ async function loadRepo(value,signal){
   if(head){prefix=rest.slice(n).join('/');break}
  }
  if(!head)throw Error('GitHub could not resolve that branch. Try the repository root.');
- let sha=head.sha;
+ sha=head.sha;
  msg('Reading the file tree at '+sha.slice(0,8)+'…');
- let tree=await getJSON(root+'/git/trees/'+head.commit.tree.sha+'?recursive=1',signal);
+ tree=await getJSON(root+'/git/trees/'+head.commit.tree.sha+'?recursive=1',signal);
+ cachedTree={tree,sha,value};
+ const folders=new Map();
+ for(const entry of tree.tree){
+ if(entry.type!=='blob'||!sourceRE.test(entry.path))continue;
+ let part=entry.path.split('/').slice(0,-1);
+ for(let j=1;j<=Math.min(part.length,6);j++){let key=part.slice(0,j).join('/');folders.set(key,(folders.get(key)||0)+1)}
+ }
+ const options=[new Option('Repository root','')];
+ for(const [k,n] of folders)if(n>=2||k===prefix)options.push(new Option(k+' ('+n+')',k));
+ if(prefix&&!options.some(o=>o.value===prefix))options.push(new Option(prefix,prefix));
+ el('scope').replaceChildren(...options);el('scope').value=prefix;el('scope').hidden=options.length<2;
+ }
  let pool=tree.tree.filter(x=>x.type==='blob'&&x.mode!=='120000'&&(!prefix||x.path===prefix||x.path.startsWith(prefix+'/'))&&sourceRE.test(x.path)&&!/(^|\/)(node_modules|vendor|dist|build|target|coverage|\.venv|venv|__pycache__|\.next|third_party|generated|\.git)(\/|$)|\.min\.|(?:package-lock|yarn\.lock|pnpm-lock|composer\.lock)|\.lock\./i.test(x.path));
  const rank=x=>(/\.(md|txt|json|yaml|yml|xml|toml|css|scss|sql)$/i.test(x.path)?8:0)+(/(^|\/)(__tests__|tests?|spec|docs?|examples?|fixtures?)(\/|$)/i.test(x.path)?4:0)+(/(^|\/)(api|src|app|lib|client|routes|server)(\/|\.)/i.test(x.path)?0:1);
  pool.sort((a,b)=>rank(a)-rank(b)||a.path.localeCompare(b.path));
  const files=[];let total=0;
- for(let x of pool)if(x.size>0&&x.size<=256*1024&&total+x.size<=9*1024*1024&&files.length<240){files.push(x);total+=x.size}
+ for(let x of pool)if(x.size>=0&&x.size<=256*1024&&total+x.size<=9*1024*1024&&files.length<240){files.push(x);total+=x.size}
  if(!files.length)throw Error('No readable source files in this selection. Choose a code folder with text files up to 256 KiB.');
  let sources=new Map(),cursor=0,count=0;
  async function worker(){
   while(cursor<files.length){
    signal.throwIfAborted();let x=files[cursor++];
    try{
-    const r=await fetch('https://raw.githubusercontent.com/'+slug+'/'+sha+'/'+encodePath(x.path),{signal:AbortSignal.any([signal,AbortSignal.timeout(16000)]),credentials:'omit',referrerPolicy:'no-referrer'});
+    if(x.size===0){sources.set(x.path,'');msg('Reading '+slug+' · '+(++count)+' / '+files.length+' files');continue}const r=await fetch('https://raw.githubusercontent.com/'+slug+'/'+sha+'/'+encodePath(x.path),{signal:AbortSignal.any([signal,AbortSignal.timeout(16000)]),credentials:'omit',referrerPolicy:'no-referrer'});
     if(r.ok){let s=await r.text();if(s&&!s.includes('\0')&&!s.startsWith('version https://git-lfs.github.com'))sources.set(x.path,s)}
    }catch(e){signal.throwIfAborted()}
    msg('Reading '+slug+' · '+(++count)+' / '+files.length+' files')
@@ -279,21 +294,22 @@ async function loadRepo(value,signal){
  if(!sources.size)throw Error('GitHub raw source was unavailable. Check network access and try again.');
  let src=Object.fromEntries(files.filter(x=>sources.has(x.path)).map(x=>[x.path,sources.get(x.path)]));
  const graph=graphOf(src),names=Object.keys(graph);
- const status=names.length+' of '+pool.length+' eligible paths scanned at '+sha.slice(0,8)+'. '+(tree.truncated?'GitHub truncated this tree. ':'')+(names.length<pool.length?'Partial map. Paste a folder URL for a narrower scan. ':'')+'Limits: 240 files, 256 KiB each, 9 MiB total. Generated and vendor paths excluded.';
- return {slug,sha,src,graph,status,initial:names.slice().sort((a,b)=>graph[b][1].length-graph[a][1].length)[0]}
+ const status=names.length+' of '+pool.length+' eligible paths scanned at '+sha.slice(0,8)+'. '+(tree.truncated?'GitHub truncated this tree. ':'')+(names.length<pool.length?'Partial map. Select a folder for a narrower scan. ':'')+'Limits: 240 files, 256 KiB each, 9 MiB total. Generated and vendor paths excluded.';
+ return {slug,prefix,sha,src,graph,status,initial:names.slice().sort((a,b)=>graph[b][1].length-graph[a][1].length)[0]}
 }
 el('stop').onclick=()=>controller?.abort();
 el('repoForm').onsubmit=async e=>{
- e.preventDefault();if(controller)return;controller=new AbortController();el('build').disabled=true;el('stop').hidden=false;
+ e.preventDefault();if(controller)return;controller=new AbortController();el('repoUrl').disabled=el('scope').disabled=el('build').disabled=true;el('stop').hidden=false;
  try{
  let loaded=await loadRepo(el('repoUrl').value,controller.signal);
+
  workspace=loaded;result=null;
  let opt=el('project').querySelector('[value="repo"]');if(!opt){opt=new Option('','repo');el('project').add(opt)}opt.textContent=workspace.slug;
  for(const id of ['specA','specB','oldVal','newVal'])el(id).value='';
  el('specMsg').textContent='';el('specResult').hidden=true;el('kindChange').value='path';configure();
  msg(loaded.status);if(location.hash==='#repo')route();else location.hash='repo'
  }catch(e){msg(controller.signal.aborted?'Import cancelled.':e.message==='Failed to fetch'?'Could not reach GitHub. Check your connection or network policy.':e.message,true)}
- finally{controller=null;el('build').disabled=false;el('stop').hidden=true}
+ finally{controller=null;el('repoUrl').disabled=el('scope').disabled=el('build').disabled=false;el('stop').hidden=true}
 };
 function configure(){
  const kind=el('kindChange').value,mod=kind==='module';
@@ -306,7 +322,8 @@ function configure(){
  }
  el('suggestions').replaceChildren(...Array.from(opts,v=>new Option(v,v)))
 }
-el('kindChange').onchange=configure;
+function stale(){if(result){result=null;display();info();view()}}
+el('kindChange').onchange=()=>{configure();stale()};el('oldVal').oninput=el('newVal').oninput=stale;
 function analyze(){
  const kind=el('kindChange').value,needle=kind==='module'?sel:el('oldVal').value.trim();
  if(!needle)return;
@@ -320,7 +337,7 @@ function display(){
  el('matches').replaceChildren();el('exportReport').disabled=!r;
  el('explain').textContent=r?(r.needle+(r.replacement?' → '+r.replacement:'')+' · '+r.direct.size+(r.kind==='module'?' selected module':' literal matches by file')+' · '+r.via.size+' possible downstream files. '+(r.direct.size?'Select a result to inspect the evidence.':'No match in the scanned files. Try a shorter path or a field name.')):'Enter an existing path or symbol, or select a module to trace its importers. The replacement labels the proposed change.';
  if(r)for(let [map,css] of [[r.direct,'direct'],[r.via,'possible']])for(const k of map.keys()){
- let btn=document.createElement('button');btn.className=css;btn.textContent=k;btn.onclick=()=>{pick(k);el('board').scrollIntoView({block:'nearest'})};el('matches').append(btn)
+ let btn=document.createElement('button');btn.className=css;btn.textContent=k;btn.onclick=()=>{pick(k);el('board').scrollIntoView({block:'start'})};el('matches').append(btn)
  }
  document.querySelector('.legend').innerHTML=(r?['Selected','Direct match','Possible downstream','Other files']:['Selected file','Imports selected','Used by selected','Other files']).map((t,i)=>'<span><i style="background:'+(r?['#ffffff','#ff936f','#ffd189','#5079a5']:['#ff936f','#48debf','#ac95ff','#5079a5'])[i]+'"></i>'+t+'</span>').join('')
 }
@@ -393,7 +410,7 @@ el('context').innerHTML=impact?'<b>Why this matters</b> &nbsp; The customer endp
 }draw()}
 function draw(){
 if(!w||!data)return;
-const n=custom?Math.max(4,Math.ceil(Math.sqrt(keys.length))):impact?4:11, size=Math.min(w*.87,h*1.06)/(n*1.32)*z;
+const n=custom?Math.max(5,Math.ceil(Math.sqrt(keys.length))):impact?4:11, size=Math.min(w*.87,h*1.06)/(n*1.32)*z;
 const cos=Math.cos(yaw),sin=Math.sin(yaw),tilt=Math.sin(pitch),up=Math.cos(pitch);
 function project(x,y,v){return [w/2+size*(flat?x:x*cos-y*sin),h*(flat?.5:.59)+size*(flat?y:tilt*(x*sin+y*cos)-v*up)]}
 function poly(pts,fill,stroke){g.beginPath();pts.forEach(([x,y])=>g.lineTo(x,y));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.stroke()}}
@@ -414,7 +431,8 @@ if(!flat)for(let i=0;i<4;i++){let j=(i+1)%4;if(base[j][0]>=base[i][0])continue;
 let face=[base[i],base[j],top[j],top[i]];poly(face,c,mark);poly(face,i%2?'#04112488':'#06142644');polys.push([k,face])}
 poly(top,c,mark);polys.push([k,top]);if(k===sel||k===hover){g.lineWidth=2;poly(top,null,'white');g.lineWidth=.75}
 }
-let [x,y]=points[sel];for(let k of new Set(near.slice(1))){let [u,v]=points[k];g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+u)/2,Math.min(y,v)-Math.min(85,size*1.6),u,v);g.strokeStyle=color(k)+'b5';g.lineWidth=1.3;g.stroke();g.fillStyle=color(k);g.beginPath();g.arc(u,v,3,0,7);g.fill()}
+const wires=custom&&result?[...result.via].map(([k,parent])=>[parent,k]):[...new Set(near.slice(1))].map(k=>[sel,k]);
+for(let [from,k] of wires){let [x,y]=points[from];let [u,v]=points[k];g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+u)/2,Math.min(y,v)-Math.min(85,size*1.6),u,v);g.strokeStyle=color(k)+(wires.length>55?'65':'b5');g.lineWidth=1.3;g.stroke();g.fillStyle=color(k);g.beginPath();g.arc(u,v,3,0,7);g.fill()}
 let name=hover||sel;let [a,b]=points[name];g.font='bold 12px monospace';let tw=Math.min(w-6,g.measureText(name).width+20),l=Math.max(3,Math.min(w-tw-3,a-tw/2)),t=Math.max(34,Math.min(h-36,b-45));g.fillStyle='#08111ff5';g.fillRect(l,t,tw,28);g.strokeStyle=color(name);g.strokeRect(l,t,tw,28);g.fillStyle='#fff';g.fillText(name,l+10,t+18,tw-20);
 }
 function resize(){w=ctx.clientWidth;h=ctx.clientHeight;let r=Math.min(devicePixelRatio,2);ctx.width=w*r;ctx.height=h*r;g.setTransform(r,0,0,r,0,0);draw()}
@@ -440,7 +458,7 @@ if(!el('explorer').hidden){custom=key==='repo';impact=key==='impact';el('analysi
 el('heading').textContent=impact?'Impact of POST /customers':'3D codebase explorer';
 el('desc').textContent=impact?'Trace the change through a simulated customer service.':'Pydantic 2.13.4  /  '+keys.length+' Python files  /  '+Object.values(data).reduce((s,v)=>s+v[1].length,0)+' internal import links';
 document.querySelector('.legend').innerHTML=['Selected file','Imports selected','Used by selected','Other files'].map((t,i)=>'<span><i style="background:'+['#ff936f','#48debf','#ac95ff','#5079a5'][i]+'"></i>'+t+'</span>').join('');
-if(custom){el('desc').textContent=workspace.slug+' / '+keys.length+' files / '+Object.values(data).reduce((a,v)=>a+v[1].length,0)+' inferred import links';display()}hover='';pick(custom?workspace.initial:impact?'client.py':'main.py');reset();resize()}
+if(custom){el('desc').textContent=workspace.slug+(workspace.prefix?'/'+workspace.prefix:'')+' / '+keys.length+' files / '+Object.values(data).reduce((a,v)=>a+v[1].length,0)+' inferred import links';display()}hover='';pick(custom?workspace.initial:impact?'client.py':'main.py');reset();resize()}
 window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);route();
 el('local').onclick=()=>{location.hash='audit';el('own').click()};
@@ -464,7 +482,7 @@ function clear() {
   revision++;
   $(".panels").hidden = true;
   $("#errors").textContent = "";
-  $("details").open = false;
+  $(".panels details").open = false;
   receipt = null;
   return revision;
 }
