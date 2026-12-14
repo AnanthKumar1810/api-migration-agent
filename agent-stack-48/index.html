@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>API Migrant · Migration Studio</title>
+<title>API Migrant · API migration agent</title>
 <style>
 * {box-sizing:border-box}
 :root{--ink:#162e3a;--blue:#3259c9;--muted:#546474;--border:#d8e0e6;--green:#0c7058;--pale:#edf7f3}
@@ -108,7 +108,7 @@ section,.pad,.upload,.stats div,details pre, .tabs button:not([aria-pressed=true
 @media(max-width:1120px){aside{width:175px;padding:20px 6px}.brand{font-size:17px}#shell{margin-left:175px}main{padding:20px 16px}#ins{padding:14px}}
 @media(max-width:930px){aside{position:static;width:auto;flex-direction:row;align-items:center;padding:8px 12px;flex-wrap:wrap;gap:2px}aside small,.space,#top{display:none}.brand{padding:8px}aside a,aside button{font-size:12px;padding:8px;gap:5px}#shell{margin:0}#board{grid-template-columns:1fr}#ins{border-left:none;border-top:1px solid var(--border)}#scene{height:52vh;min-height:330px}.legend{gap:9px}#ins .go{width:auto}.intro select{width:100%}#audit .panels{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:580px){.brand{width:100%}aside svg{width:15px}aside a,aside button{padding:6px}.tools{padding:10px;gap:4px}.tools button{font-size:12px;padding:8px}.tools .space{display:none}main{padding:16px 10px}#hint{font-size:11px}.files input{width:100%}}
-#decision[data-state=invalid_evidence] h2{color:#ffab9c}#decision[data-state=needs_human_review] h2{color:#ffd17f}#decision p{color:#ced9e9}li.done span{color:#126453}li{border-color:#2b3b4f}#guide pre{min-width:0}#ins .strip button{padding:8px;font-size:12px}html{scroll-padding-top:160px}#loader,#analysis{margin-bottom:14px}#repoForm,#changeForm{display:flex;gap:9px;align-items:center;flex-wrap:wrap}#repoForm input,#changeForm input{flex:1 1 160px;width:auto}#repoForm button,#changeForm button{min-height:39px}#loadMsg,#explain,#specMsg{font-size:13px;color:#aec4d7;margin-top:7px;overflow-wrap:anywhere}#analysis{padding:14px 18px;background:#101b2c;border:1px solid var(--border);border-radius:10px}#analysis b{margin-right:auto}#analysis .strip button{padding:5px 9px;font-size:12px}#changeForm,#compare,#matches:not(:empty){margin-top:10px}#matches{max-height:110px;overflow:auto}#matches button{white-space:normal;overflow-wrap:anywhere;text-align:left}#matches button.direct{color:#ffad93}#matches button.possible{color:#ffd189}#compare .strip{margin:10px 0}#compare label{min-width:180px}#compare summary{cursor:pointer;font-size:13px;color:#74d7ca}#compare select{margin-top:7px}#proof{white-space:pre-wrap;min-width:0;overflow-wrap:anywhere;max-height:130px;overflow:auto;font-size:12px;line-height:1.6;color:#cce8ff;margin-bottom:10px}#proof:empty{display:none}#loadMsg.err{color:#ffb6a5}#rel button{overflow-wrap:anywhere}#ins h2{overflow-wrap:anywhere}#analysis[hidden]{display:none!important}.testRow{display:grid;grid-template-columns:1.3fr 1fr auto;align-items:center;gap:15px;padding:15px 19px;border-bottom:1px solid var(--border)}.testRow:last-child{border:0}.testRow b{font-size:15px}.caseNote,.testRow [id^=observed]{color:var(--muted);font-size:13px;margin-top:3px}.testRow .ok[id],#score{color:#6be4c7}.testRow .bad[id]{color:#ffa58f}.testRow button{padding:7px 13px}#lab{padding-bottom:40px}@media(max-width:780px){.testRow{grid-template-columns:1fr;gap:9px}}#lab a{color:#68e4c7}</style></head><body>
+#decision[data-state=invalid_evidence] h2{color:#ffab9c}#decision[data-state=needs_human_review] h2{color:#ffd17f}#decision p{color:#ced9e9}li.done span{color:#126453}li{border-color:#2b3b4f}#guide pre{min-width:0}#ins .strip button{padding:8px;font-size:12px}html{scroll-padding-top:160px}#loader,#analysis{margin-bottom:14px}#repoForm,#changeForm{display:flex;gap:9px;align-items:center;flex-wrap:wrap}#repoForm input,#changeForm input{flex:1 1 160px;width:auto}#repoForm button,#changeForm button{min-height:39px}#loadMsg,#explain,#specMsg{font-size:13px;color:#aec4d7;margin-top:7px;overflow-wrap:anywhere}#analysis{padding:14px 18px;background:#101b2c;border:1px solid var(--border);border-radius:10px}#analysis b{margin-right:auto}#analysis .strip button{padding:5px 9px;font-size:12px}#changeForm,#compare,#matches:not(:empty){margin-top:10px}#matches{max-height:110px;overflow:auto}#matches button{white-space:normal;overflow-wrap:anywhere;text-align:left}#matches button.direct{color:#ffad93}#matches button.possible{color:#ffd189}#compare .strip{margin:10px 0}#compare label{min-width:180px}#compare summary{cursor:pointer;font-size:13px;color:#74d7ca}#compare select{margin-top:7px}#proof{white-space:pre-wrap;min-width:0;overflow-wrap:anywhere;max-height:130px;overflow:auto;font-size:12px;line-height:1.6;color:#cce8ff;margin-bottom:10px}#proof:empty{display:none}#loadMsg.err{color:#ffb6a5}#rel button{overflow-wrap:anywhere}#ins h2{overflow-wrap:anywhere}#analysis[hidden]{display:none!important}.testRow{display:grid;grid-template-columns:1.3fr 1fr auto;align-items:center;gap:15px;padding:15px 19px;border-bottom:1px solid var(--border)}.testRow:last-child{border:0}.testRow b{font-size:15px}.caseNote,.testRow [id^=observed]{color:var(--muted);font-size:13px;margin-top:3px}.testRow .ok[id],#score{color:#6be4c7}.testRow .bad[id]{color:#ffa58f}.testRow button{padding:7px 13px}#lab{padding-bottom:40px}@media(max-width:780px){.testRow{grid-template-columns:1fr;gap:9px}}#lab a{color:#68e4c7}.prompt{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;background:#112637;border:1px solid #25485a;padding:14px 18px;border-radius:10px}.prompt div{flex:1 1 390px}.prompt span{color:#b8cce0}.prompt b{font-size:16px}.prompt strong{color:#e2f3ff;font-weight:600}#audit .tabs{margin:16px 0}#agentAction{display:block;margin-top:10px;color:#eff8ff}#audit footer a{display:inline-block;margin:6px 16px 0 0}#audit .intro{margin-bottom:6px}#audit .pad{padding:17px 20px}</style></head><body>
 <aside>
 <div class="brand"><svg style="width:31px;height:33px" viewBox="0 0 32 32" fill="none" stroke="#6be4c7" stroke-width="2.6"><path d="M16 2 29 9 16 16 3 9Z M3 16l13 7 13-7M3 23l13 7 13-7"/></svg>API Migrant</div>
 <small>Workspace</small>
@@ -123,7 +123,7 @@ section,.pad,.upload,.stats div,details pre, .tabs button:not([aria-pressed=true
 <h2 style="margin-top:25px">Try a live GitHub import</h2>
 <p>Scan Flask’s tutorial at commit 49943b5a and trace <code>/login</code>. Expect four matching files and three possible downstream files. This optional check needs GitHub access.</p>
 <button id="tryFlask">Run Flask example ↗</button>
-</div><div id="explorer">
+</div><div id="explorer" hidden>
 <div class="intro"><div><h1 id="heading">3D codebase explorer</h1><p id="desc" style="overflow-wrap:anywhere"></p></div><select aria-label="Choose project" id="project"><option value="explore">Pydantic 2.13.4 · 105 files</option><option value="impact">Customer API · Guided example</option></select></div>
 <div style="margin:0 0 13px"><a href="#tests" class="go">Try 10 test cases →</a></div><div id="loader">
 <form id="repoForm"><input type="url" id="repoUrl" required aria-label="Public GitHub URL" placeholder="Paste a public GitHub URL, e.g. https://github.com/pallets/flask" maxlength="600"><select id="scope" hidden aria-label="Repository folder" style="max-width:min(260px,100%)"></select><button class="go" id="build">Explore repository</button><button type="button" id="stop" hidden>Cancel</button></form>
@@ -142,9 +142,10 @@ section,.pad,.upload,.stats div,details pre, .tabs button:not([aria-pressed=true
 cd api-migration-agent
 node agent-stack-48/demo.mjs
 node --test agent-stack-48/audit.test.mjs</pre></section><section><h2>2. Configure your MCP client</h2><p>Use the server configuration in the project guide. Give the agent the review JSON, patch and activity log from the same Migration Studio run.</p><a href="https://github.com/AnanthKumar1810/api-migration-agent/tree/agent-stack-48/agent-stack-48#readme" target="_blank" rel="noopener">Open setup instructions ↗</a></section><section><h2>3. Inspect the receipt</h2><p>A matching receipt means the supplied files agree. It cannot prove who approved a change or guarantee production behavior. The reviewer decides whether to apply the patch.</p><a href="#audit">Test a changed patch →</a></section></div>
-<div id="audit" hidden><a href="#tests">← Test cases</a>
-<h1>Check a migration before handoff</h1>
-<p>Compare the patch, review and activity log before a coding agent sends a change to a developer.</p>
+<div id="audit" hidden>
+<div class="intro"><div><div class="ey" style="color:#6be4c7;margin-bottom:8px">API migration agent</div><h1>API Migrant</h1></div><a href="#tests">Try all 10 test cases ↗</a></div>
+<p style="font-size:16px;max-width:90ch;color:#cee0f0">Does this patch match what the developer approved and tested? API Migrant checks the patch against the review and activity log before a coding agent hands it over.</p>
+<div class="prompt"><div><b>Try a change after approval</b><br><span>Switch from <strong>Approved patch</strong> to <strong>Changed patch</strong>. Watch what happens when one field changes after the tests pass.</span></div><button id="comparePatch" class="go">Check changed patch →</button></div>
 <div class="tabs" aria-label="Choose evidence">
 <button data-case="verified">Approved patch</button>
 <button data-case="changed">Changed patch</button>
@@ -170,14 +171,14 @@ node --test agent-stack-48/audit.test.mjs</pre></section><section><h2>2. Configu
 <div class="pad" id="results"><h2>Recorded fixture results</h2><div class="stats"></div><p class="minor">These results cover the approved customer request only.</p></div>
 </section>
 <section>
-<div class="pad" id="decision" role="status"><h2></h2><p></p></div>
+<div class="pad" id="decision" role="status"><div class="ey">Agent decision</div><h2></h2><p></p><strong id="agentAction"></strong></div>
 <div class="pad">
 <ul></ul>
 <div class="bar"><details><summary>Agent receipt</summary><pre></pre></details><button id="save">Save JSON</button></div>
 </div>
 </section>
 </div>
-<footer>Checks run locally. Matching hashes show internal consistency. A developer still decides whether to apply the patch.</footer>
+<footer>This browser demo runs the same evidence checker as the MCP tool. It reads recorded results. A developer decides whether to apply the patch.<br><a href="#guide">Connect a coding agent ↗</a><a href="#explore">Explore a repository in 3D ↗</a></footer>
 </div></main></div><script>const el=id=>document.getElementById(id), ctx=document.querySelector('canvas'), g=ctx.getContext('2d');
 const paths=['M12 2 2 7l10 5 10-5-10-5M2 12l10 5 10-5M2 17l10 5 10-5','M6 3v16m0-9h9q4 0 4-5M3 3h6v4H3zM3 17h6v4H3zM16 2h6v4h-6z','M5 3h14v18H5zM8 12l3 3 5-6','M3 5h18v14H3zM6 9l3 3-3 3m6 0h5','M4 4h7m-7 0v16h16v-7M10 14 21 3m-8 0h8v8','M2 6h8l2 3h10v11H2z'];
 document.querySelectorAll('aside a,aside button').forEach((a,i)=>a.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="'+paths[i]+'"/></svg>'));
@@ -460,6 +461,10 @@ function reset(){yaw=-.56;pitch=.62;focus=flat=false;z=1;view()}
 el('reset').onclick=reset;el('file').onchange=e=>pick(e.target.value);el('search').oninput=list;el('search').onkeydown=e=>{if(e.key==='Enter')pick(el('file').value||el('file').options[1]?.value)};
 el('incoming').onclick=()=>{inc=true;info()};el('outgoing').onclick=()=>{inc=false;info()};
 document.querySelector('aside a[href="#explore"]').onclick=e=>{if(workspace){e.preventDefault();location.hash='repo'}};document.querySelector('aside a[href="#impact"]').onclick=e=>{if(workspace){e.preventDefault();location.hash='repo';el('analysis').scrollIntoView();el('oldVal').focus()}};el('project').onchange=e=>location.hash=e.target.value;
+const homeLink=document.querySelector('aside a[href="#audit"]');
+homeLink.lastChild.textContent='Migration agent';
+document.querySelector('aside a[href="#explore"]').before(homeLink);
+document.querySelector('aside a[href="#explore"]').lastChild.textContent='3D explorer';
 el('local').insertAdjacentHTML('beforebegin','<a href="#tests">Test cases</a>');
 
 const demoFiles={
@@ -554,7 +559,7 @@ el('tryFlask').onclick=async()=>{
 };
 
 function route(){
-let key=location.hash.slice(1);if(key==='repo'&&!workspace)key='explore';if(!['explore','impact','audit','guide','repo','tests'].includes(key))key='explore';
+let key=location.hash.slice(1);if(key==='repo'&&!workspace)key='explore';if(!['explore','impact','audit','guide','repo','tests'].includes(key))key='audit';
 document.querySelectorAll('aside a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+(key==='repo'?'explore':key));if(a.hash==='#'+(key==='repo'?'explore':key))el('crumb').textContent=a.textContent});
 el('audit').hidden=key!=='audit';el('guide').hidden=key!=='guide';el('lab').hidden=key!=='tests';el('explorer').hidden=['audit','guide','tests'].includes(key);
 if(!el('explorer').hidden){custom=key==='repo';impact=key==='impact';el('analysis').hidden=!custom;data=custom?workspace.graph:impact?sample:real;if(custom){backlinks=new Map(Object.keys(data).map(k=>[k,[]]));for(const [f,[,links]] of Object.entries(data))for(let l of links)backlinks.get(l).push(f)}keys=Object.keys(data);el('project').value=key;
@@ -619,6 +624,7 @@ async function show(key, bundle, current) {
   $("#decision").dataset.state = result.status;
   $("#decision h2").textContent = titles[result.status];
   $("#decision p").textContent = result.reason;
+  $("#agentAction").textContent = {ready_for_review:"Next step: send the patch and receipt to a developer for review.",invalid_evidence:"Next step: stop and request matching exports.",needs_human_review:"Next step: ask the developer to complete approval or testing."}[result.status];
   $("ul").replaceChildren(...labels.map((label, i) => {
     const li = document.createElement("li");
     const status = i < result.checks.length ? "done" : i === result.checks.length && result.status === "invalid_evidence" ? "failed" : "pending";
@@ -639,7 +645,10 @@ function auditBundle(key){
  return bundle
 }
 window.checkAuditExample=async key=>(await auditMigration(auditBundle(key))).status;
+$("#comparePatch").onclick=()=>select($("#comparePatch").dataset.next);
 function select(key) {
+  $("#comparePatch").dataset.next=key==="changed"?"verified":"changed";
+  $("#comparePatch").textContent=key==="changed"?"Recheck approved patch →":"Check changed patch →";
   const current = clear();
   for (const button of document.querySelectorAll("[data-case]")) button.setAttribute("aria-pressed", button.dataset.case === key);
   $("form.upload").hidden = key !== "own";
