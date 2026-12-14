@@ -108,7 +108,7 @@ section,.pad,.upload,.stats div,details pre, .tabs button:not([aria-pressed=true
 @media(max-width:1120px){aside{width:175px;padding:20px 6px}.brand{font-size:17px}#shell{margin-left:175px}main{padding:20px 16px}#ins{padding:14px}}
 @media(max-width:930px){aside{position:static;width:auto;flex-direction:row;align-items:center;padding:8px 12px;flex-wrap:wrap;gap:2px}aside small,.space,#top{display:none}.brand{padding:8px}aside a,aside button{font-size:12px;padding:8px;gap:5px}#shell{margin:0}#board{grid-template-columns:1fr}#ins{border-left:none;border-top:1px solid var(--border)}#scene{height:52vh;min-height:330px}.legend{gap:9px}#ins .go{width:auto}.intro select{width:100%}#audit .panels{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:580px){.brand{width:100%}aside svg{width:15px}aside a,aside button{padding:6px}.tools{padding:10px;gap:4px}.tools button{font-size:12px;padding:8px}.tools .space{display:none}main{padding:16px 10px}#hint{font-size:11px}.files input{width:100%}}
-#decision[data-state=invalid_evidence] h2{color:#ffab9c}#decision[data-state=needs_human_review] h2{color:#ffd17f}#decision p{color:#ced9e9}li.done span{color:#126453}li{border-color:#2b3b4f}#guide pre{min-width:0}#ins .strip button{padding:8px;font-size:12px}html{scroll-padding-top:160px}</style></head><body>
+#decision[data-state=invalid_evidence] h2{color:#ffab9c}#decision[data-state=needs_human_review] h2{color:#ffd17f}#decision p{color:#ced9e9}li.done span{color:#126453}li{border-color:#2b3b4f}#guide pre{min-width:0}#ins .strip button{padding:8px;font-size:12px}html{scroll-padding-top:160px}#loader,#analysis{margin-bottom:14px}#repoForm,#changeForm{display:flex;gap:9px;align-items:center;flex-wrap:wrap}#repoForm input,#changeForm input{flex:1 1 160px;width:auto}#repoForm button,#changeForm button{min-height:39px}#loadMsg,#explain,#specMsg{font-size:13px;color:#aec4d7;margin-top:7px;overflow-wrap:anywhere}#analysis{padding:14px 18px;background:#101b2c;border:1px solid var(--border);border-radius:10px}#analysis b{margin-right:auto}#analysis .strip button{padding:5px 9px;font-size:12px}#changeForm,#compare,#matches:not(:empty){margin-top:10px}#matches{max-height:110px;overflow:auto}#matches button{white-space:normal;overflow-wrap:anywhere;text-align:left}#matches button.direct{color:#ffad93}#matches button.possible{color:#ffd189}#compare .strip{margin:10px 0}#compare label{min-width:180px}#compare summary{cursor:pointer;font-size:13px;color:#74d7ca}#compare select{margin-top:7px}#proof{white-space:pre-wrap;min-width:0;overflow-wrap:anywhere;max-height:130px;overflow:auto;font-size:12px;line-height:1.6;color:#cce8ff;margin-bottom:10px}#proof:empty{display:none}#loadMsg.err{color:#ffb6a5}#rel button{overflow-wrap:anywhere}#ins h2{overflow-wrap:anywhere}#analysis[hidden]{display:none!important}</style></head><body>
 <aside>
 <div class="brand"><svg style="width:31px;height:33px" viewBox="0 0 32 32" fill="none" stroke="#6be4c7" stroke-width="2.6"><path d="M16 2 29 9 16 16 3 9Z M3 16l13 7 13-7M3 23l13 7 13-7"/></svg>API Migrant</div>
 <small>Workspace</small>
@@ -118,10 +118,18 @@ section,.pad,.upload,.stats div,details pre, .tabs button:not([aria-pressed=true
 </aside><div id="shell"><div id="top"><div>Migration Studio &nbsp; / &nbsp; <b id="crumb"></b></div><span>● &nbsp; Browser workspace</span></div>
 <main><div id="explorer">
 <div class="intro"><div><h1 id="heading">3D codebase explorer</h1><p id="desc"></p></div><select aria-label="Choose project" id="project"><option value="explore">Pydantic 2.13.4 · 105 files</option><option value="impact">Customer API · Guided example</option></select></div>
-<div id="board"><div id="view"><div class="tools"><button id="city">3D city</button><button id="flat">2D map</button><div style="flex:1"></div><button id="focus">Focus links</button><button id="reset">Reset view</button></div>
+<div id="loader">
+<form id="repoForm"><input type="url" id="repoUrl" required aria-label="Public GitHub URL" placeholder="Paste a public GitHub URL, e.g. https://github.com/pallets/flask" maxlength="600"><button class="go" id="build">Explore repository</button><button type="button" id="stop" hidden>Cancel</button></form>
+<div id="loadMsg" role="status">Public repositories only. Source is read directly from GitHub in your browser.</div></div>
+<div id="analysis" hidden>
+<div class="strip"><b>API change</b><button id="clearAnalysis">Clear highlights</button><button id="exportReport">Export report</button></div>
+<form id="changeForm"><select id="kindChange" aria-label="Change type"><option value="path">Endpoint</option><option value="field">Field or symbol</option><option value="module">Selected module</option></select><input id="oldVal" aria-label="Current API" placeholder="/customers" list="suggestions" required maxlength="180"><datalist id="suggestions"></datalist><input id="newVal" aria-label="Replacement" placeholder="Replacement (optional)" maxlength="180"><button class="go">Show impact</button></form>
+<div id="explain"></div><div id="matches" class="strip"></div>
+<details id="compare"><summary>Compare two OpenAPI JSON files</summary><div class="strip"><label>Current spec<input type="file" id="specA" accept=".json"></label><label>New spec<input type="file" id="specB" accept=".json"></label><button id="diffSpecs">Compare</button></div><div id="specMsg" role="status"></div><select hidden id="specResult" aria-label="Detected API changes"></select></details>
+</div><div id="board"><div id="view"><div class="tools"><button id="city">3D city</button><button id="flat">2D map</button><div style="flex:1"></div><button id="focus">Focus links</button><button id="reset">Reset view</button></div>
 <div id="scene"><canvas aria-label="Interactive Python dependency map. Use the file list to select any module." tabindex="0"></canvas><div id="hint">Drag to rotate · Scroll to zoom · Select a file</div><div id="zoom"><button aria-label="Zoom out" id="out">−</button><button aria-label="Zoom in" id="plus">+</button></div></div>
 <div class="legend"></div></div>
-<div id="ins"><label for="search" class="ey">File inspector</label><input type="search" placeholder="Find a Python file…" id="search" style="margin-top:12px"><select aria-label="Choose file" id="file"></select><div id="info"></div><div class="strip"><button id="incoming">Imported by</button><button id="outgoing">Imports</button></div><div id="rel"></div><a id="next" class="go"></a></div></div>
+<div id="ins"><label for="search" class="ey">File inspector</label><input type="search" placeholder="Find a Python file…" id="search" style="margin-top:12px"><select aria-label="Choose file" id="file"></select><div id="info"></div><pre id="proof"></pre><div class="strip"><button id="incoming">Imported by</button><button id="outgoing">Imports</button></div><div id="rel"></div><a id="next" class="go"></a></div></div>
 <div id="context"></div></div>
 <div id="guide" hidden><h1>Connect a coding agent</h1><p>API Migrant checks a proposed patch against the developer’s approval, activity log and recorded tests. The agent returns a receipt for human review.</p><section><h2>1. Try the offline audit</h2><p>Use Node.js 22 or later. Run these commands from a terminal with Git installed.</p><pre>git clone -b agent-stack-48 --single-branch https://github.com/AnanthKumar1810/api-migration-agent.git
 cd api-migration-agent
@@ -166,40 +174,239 @@ node --test agent-stack-48/audit.test.mjs</pre></section><section><h2>2. Configu
 </div></main></div><script>const el=id=>document.getElementById(id), ctx=document.querySelector('canvas'), g=ctx.getContext('2d');
 const paths=['M12 2 2 7l10 5 10-5-10-5M2 12l10 5 10-5M2 17l10 5 10-5','M6 3v16m0-9h9q4 0 4-5M3 3h6v4H3zM3 17h6v4H3zM16 2h6v4h-6z','M5 3h14v18H5zM8 12l3 3 5-6','M3 5h18v14H3zM6 9l3 3-3 3m6 0h5','M4 4h7m-7 0v16h16v-7M10 14 21 3m-8 0h8v8','M2 6h8l2 3h10v11H2z'];
 document.querySelectorAll('aside a,aside button').forEach((a,i)=>a.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="'+paths[i]+'"/></svg>'));
+
+const encodePath=p=>p.split('/').map(encodeURIComponent).join('/');
+function parseURL(value){
+ const u=new URL(value.trim()),parts=u.pathname.replace(/\/+$/,'').slice(1).split('/').map(decodeURIComponent);
+ const [user,name,mode,...rest]=parts,repo=(name||'').replace(/\.git$/i,'');
+ if(u.protocol!=='https:'||!['github.com','www.github.com'].includes(u.host)||u.username||u.password||!/^[-\w]+$/.test(user||'')||!/^[-.\w]+$/.test(repo)||/^\.+$/.test(repo)||mode&&(!['tree','blob'].includes(mode)||!rest.length)||rest.some(s=>!s||s==='..'||s.includes('/')))throw Error('Use https://github.com/owner/repository or a GitHub branch or folder link.');
+ return {slug:user+'/'+repo,rest,mode}
+}
+const sourceRE=/\.(?:[cm]?[jt]sx?|pyi?|go|rs|java|scala|kt[s]?|c|h|cpp|cc|hpp|cs|rb|php|vue|svelte|swift|dart|lua|exs?|r|sh|pl|clj|jsx|ts|html?|graphql|proto|sol|zig|m|fs|jl|groovy|sql|css|scss|yaml|yml|json|toml|xml|md|txt)$/i;
+function graphOf(src){
+ const graph=Object.create(null),suffix=new Map();
+ for(const f of Object.keys(src)){
+  graph[f]=[src[f].split(/\r?\n/).length,[]];
+  const stem=f.replace(/\.[^.]+$/,'').replace(/\/(index|__init__)$/,'');
+  for(const k of [f,stem]){let parts=k.split('/');for(let i=0;i<Math.min(parts.length,25);i++){
+   let path=parts.slice(i).join('/');suffix.set(path,suffix.has(path)&&suffix.get(path)!==f?null:f)
+  }}
+ }
+ for(const [f,body] of Object.entries(src)){
+  const links=new Set(),dir=f.split('/').slice(0,-1);
+  function add(path){
+   if(!path||path.length>400)return;
+   const parts=path.startsWith('.')?[...dir]:[];
+   for(const v of path.split('/')){if(v==='..')parts.pop();else if(v&&v!=='.')parts.push(v)}
+   const key=parts.join('/');
+   let t=Object.hasOwn(graph,key)?key:suffix.get(key);
+   if(!t&&path.startsWith('.'))t=[key+'.js',key+'.ts',key+'.tsx',key+'.jsx',key+'.py',key+'/index.js',key+'/index.ts',key+'/__init__.py'].find(x=>Object.hasOwn(graph,x));
+   if(t&&t!==f)links.add(t)
+  }
+  for(const row of body.split('\n')){
+   const line=row.trim().slice(0,1500);if(!line||/^(?:\/\/|#(?!include)|\*)/.test(line))continue;
+   for(const m of line.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire(?:_relative)?\s*\(?\s*|#include\s*)['"]([^'"]+)['"]/g))add(m[1].replace(/\.(?:js|mjs)$/,''));
+   let match=line.match(/^from\s+([.\w]+)\s+import\s+(.+)/);
+   if(match){const dots=match[1].match(/^\.+/)?.[0].length||0;const mod=(dots?'./'+'../'.repeat(dots-1):'')+match[1].slice(dots).replaceAll('.','/');add(mod);for(const part of match[2].split(','))add(mod+'/'+part.trim().split(' ')[0])}
+   if(/^import\s+[\w.]+/.test(line)&&!line.includes(' from '))for(const item of line.slice(7).split(','))add(item.trim().split(/[ ;]/)[0].replaceAll('.','/'));
+   if(/^mod \w+;/.test(line))add('./'+line.slice(4,-1));
+   if(f.endsWith('.go')){let imp=line.match(/^(?:import\s+)?["\x60]([^"\x60]+)["\x60]/);if(imp)for(const name of Object.keys(graph)){let sub=name.split('/').slice(0,-1).join('/');if(sub&&name.endsWith('.go')&&imp[1].endsWith('/'+sub))add(name)}}
+  }
+  graph[f][1]=[...links];
+ }
+ return graph
+}
+function scan(graph,src,kind,needle){
+ const direct=new Map(),via=new Map(),back=new Map(Object.keys(graph).map(k=>[k,[]]));
+ let escaped=needle.replace(/[.*+?^$()|[\]\\]/g,'\\const real=');
+ const pattern=kind==='field'?new RegExp('(?:^|[^a-zA-Z0-9_$])'+escaped+'(?![a-zA-Z0-9_$])'):new RegExp(escaped+'(?=$|[/?#\\s"\\x60\\x27)\\],:])');
+ for(const [file,[,links]] of Object.entries(graph)){
+  for(const dep of links)back.get(dep).push(file);
+  if(kind==='module'){if(file===needle)direct.set(file,[]);continue}
+  let found=[],num=0;
+  for(const line of src[file].split('\n')){
+   num++;if(/^\s*(?:#|\/\/|\*)/.test(line))continue;
+   const i=line.search(pattern);
+   if(i>=0)found.push({line:num,text:line.slice(Math.max(i-44,0),i+130).trim()});
+   if(found.length>=25)break
+  }
+  if(found.length)direct.set(file,found)
+ }
+ const q=[...direct.keys()];
+ for(const k of q)for(const importer of back.get(k))if(!direct.has(importer)&&!via.has(importer)){via.set(importer,k);q.push(importer)}
+ return {direct,via,kind,needle}
+}
+
+let workspace=null,custom=false,result=null,controller=null,backlinks;
+const msg=(s,err=false)=>{el('loadMsg').textContent=s;el('loadMsg').classList.toggle('err',err)};
+async function getJSON(url,signal,optional=false){
+ let r=await fetch(url,{credentials:'omit',signal:AbortSignal.any([signal,AbortSignal.timeout(30000)])});
+ if(optional&&[404,422].includes(r.status))return null;
+ if(!r.ok)throw Error([403,429].includes(r.status)?'GitHub has limited requests. Please try again later.':r.status===404?'Repository or branch not found. Check that it is public.':'GitHub returned '+r.status+'. Check the repository URL or try again.');
+ return r.json()
+}
+async function loadRepo(value,signal){
+ let {slug,rest,mode}=parseURL(value),root='https://api.github.com/repos/'+slug;
+ let head,prefix='';
+ msg('Resolving '+slug+' on GitHub…');
+ if(!rest.length)head=await getJSON(root+'/commits/HEAD',signal);
+ else for(let n=1;n<=Math.min(rest.length,8);n++){
+  head=await getJSON(root+'/commits/'+encodeURIComponent(rest.slice(0,n).join('/')),signal,true);
+  if(head){prefix=rest.slice(n).join('/');break}
+ }
+ if(!head)throw Error('GitHub could not resolve that branch. Try the repository root.');
+ let sha=head.sha;
+ msg('Reading the file tree at '+sha.slice(0,8)+'…');
+ let tree=await getJSON(root+'/git/trees/'+head.commit.tree.sha+'?recursive=1',signal);
+ let pool=tree.tree.filter(x=>x.type==='blob'&&x.mode!=='120000'&&(!prefix||x.path===prefix||x.path.startsWith(prefix+'/'))&&sourceRE.test(x.path)&&!/(^|\/)(node_modules|vendor|dist|build|target|coverage|\.venv|venv|__pycache__|\.next|third_party|generated|\.git)(\/|$)|\.min\.|(?:package-lock|yarn\.lock|pnpm-lock|composer\.lock)|\.lock\./i.test(x.path));
+ const rank=x=>(/\.(md|txt|json|yaml|yml|xml|toml|css|scss|sql)$/i.test(x.path)?8:0)+(/(^|\/)(__tests__|tests?|spec|docs?|examples?|fixtures?)(\/|$)/i.test(x.path)?4:0)+(/(^|\/)(api|src|app|lib|client|routes|server)(\/|\.)/i.test(x.path)?0:1);
+ pool.sort((a,b)=>rank(a)-rank(b)||a.path.localeCompare(b.path));
+ const files=[];let total=0;
+ for(let x of pool)if(x.size>0&&x.size<=256*1024&&total+x.size<=9*1024*1024&&files.length<240){files.push(x);total+=x.size}
+ if(!files.length)throw Error('No readable source files in this selection. Choose a code folder with text files up to 256 KiB.');
+ let sources=new Map(),cursor=0,count=0;
+ async function worker(){
+  while(cursor<files.length){
+   signal.throwIfAborted();let x=files[cursor++];
+   try{
+    const r=await fetch('https://raw.githubusercontent.com/'+slug+'/'+sha+'/'+encodePath(x.path),{signal:AbortSignal.any([signal,AbortSignal.timeout(16000)]),credentials:'omit',referrerPolicy:'no-referrer'});
+    if(r.ok){let s=await r.text();if(s&&!s.includes('\0')&&!s.startsWith('version https://git-lfs.github.com'))sources.set(x.path,s)}
+   }catch(e){signal.throwIfAborted()}
+   msg('Reading '+slug+' · '+(++count)+' / '+files.length+' files')
+  }
+ }
+ await Promise.all(Array.from({length:8},worker));signal.throwIfAborted();
+ if(!sources.size)throw Error('GitHub raw source was unavailable. Check network access and try again.');
+ let src=Object.fromEntries(files.filter(x=>sources.has(x.path)).map(x=>[x.path,sources.get(x.path)]));
+ const graph=graphOf(src),names=Object.keys(graph);
+ const status=names.length+' of '+pool.length+' eligible paths scanned at '+sha.slice(0,8)+'. '+(tree.truncated?'GitHub truncated this tree. ':'')+(names.length<pool.length?'Partial map. Paste a folder URL for a narrower scan. ':'')+'Limits: 240 files, 256 KiB each, 9 MiB total. Generated and vendor paths excluded.';
+ return {slug,sha,src,graph,status,initial:names.slice().sort((a,b)=>graph[b][1].length-graph[a][1].length)[0]}
+}
+el('stop').onclick=()=>controller?.abort();
+el('repoForm').onsubmit=async e=>{
+ e.preventDefault();if(controller)return;controller=new AbortController();el('build').disabled=true;el('stop').hidden=false;
+ try{
+ let loaded=await loadRepo(el('repoUrl').value,controller.signal);
+ workspace=loaded;result=null;
+ let opt=el('project').querySelector('[value="repo"]');if(!opt){opt=new Option('','repo');el('project').add(opt)}opt.textContent=workspace.slug;
+ for(const id of ['specA','specB','oldVal','newVal'])el(id).value='';
+ el('specMsg').textContent='';el('specResult').hidden=true;el('kindChange').value='path';configure();
+ msg(loaded.status);if(location.hash==='#repo')route();else location.hash='repo'
+ }catch(e){msg(controller.signal.aborted?'Import cancelled.':e.message==='Failed to fetch'?'Could not reach GitHub. Check your connection or network policy.':e.message,true)}
+ finally{controller=null;el('build').disabled=false;el('stop').hidden=true}
+};
+function configure(){
+ const kind=el('kindChange').value,mod=kind==='module';
+ el('oldVal').hidden=el('newVal').hidden=mod;el('oldVal').required=!mod;
+ el('oldVal').placeholder=kind==='field'?'Existing field, e.g. user_id':'Current path, e.g. /customers';
+ el('oldVal').value='';el('newVal').value='';const opts=new Set();
+ if(workspace&&kind==='path')for(const body of Object.values(workspace.src)){
+  for(const m of body.matchAll(/["'\x60](?:https?:\/\/[^/"'\x60\s]+)?(\/[a-zA-Z0-9_{}:/.-]{2,120})["'\x60?]/g)){if(!m[1].startsWith('//'))opts.add(m[1]);if(opts.size>=100)break}
+  if(opts.size>=100)break
+ }
+ el('suggestions').replaceChildren(...Array.from(opts,v=>new Option(v,v)))
+}
+el('kindChange').onchange=configure;
+function analyze(){
+ const kind=el('kindChange').value,needle=kind==='module'?sel:el('oldVal').value.trim();
+ if(!needle)return;
+ result=scan(data,workspace.src,kind,needle);result.replacement=el('newVal').value.trim();
+ focus=false;hover='';pick(result.direct.keys().next().value||sel);display();view()
+}
+el('changeForm').onsubmit=e=>{e.preventDefault();analyze()};
+el('clearAnalysis').onclick=()=>{result=null;configure();focus=false;display();info();view()};
+function display(){
+ const r=result;
+ el('matches').replaceChildren();el('exportReport').disabled=!r;
+ el('explain').textContent=r?(r.needle+(r.replacement?' → '+r.replacement:'')+' · '+r.direct.size+(r.kind==='module'?' selected module':' literal matches by file')+' · '+r.via.size+' possible downstream files. '+(r.direct.size?'Select a result to inspect the evidence.':'No match in the scanned files. Try a shorter path or a field name.')):'Enter an existing path or symbol, or select a module to trace its importers. The replacement labels the proposed change.';
+ if(r)for(let [map,css] of [[r.direct,'direct'],[r.via,'possible']])for(const k of map.keys()){
+ let btn=document.createElement('button');btn.className=css;btn.textContent=k;btn.onclick=()=>{pick(k);el('board').scrollIntoView({block:'nearest'})};el('matches').append(btn)
+ }
+ document.querySelector('.legend').innerHTML=(r?['Selected','Direct match','Possible downstream','Other files']:['Selected file','Imports selected','Used by selected','Other files']).map((t,i)=>'<span><i style="background:'+(r?['#ffffff','#ff936f','#ffd189','#5079a5']:['#ff936f','#48debf','#ac95ff','#5079a5'])[i]+'"></i>'+t+'</span>').join('')
+}
+function repoInfo(){
+ const r=result,lines=r?.direct.get(sel),chain=[sel];while(r?.via.has(chain.at(-1)))chain.push(r.via.get(chain.at(-1)));
+ const heading=document.createElement('h2');heading.textContent=sel;
+ const para=document.createElement('p');para.textContent=data[sel][0].toLocaleString()+' lines · '+(lines?(r.kind==='module'?'Selected module':'Literal match. Check how the code uses it.'):chain.length>1?'Possible downstream dependency':r?'No identified path':'Select a change to assess impact.');
+ el('info').replaceChildren(heading,para);
+ el('proof').textContent=lines?lines.map(m=>'L'+m.line+'  '+m.text).join('\\n'):chain.length>1?'Import path\\n'+chain.join(' → '):'';
+ const a=el('next');a.textContent='View on GitHub ↗';a.href='https://github.com/'+workspace.slug+'/blob/'+workspace.sha+'/'+encodePath(sel)+(lines?.length?'#L'+lines[0].line:'');a.target='_blank';a.rel='noopener noreferrer';
+ el('context').textContent=workspace.status+' Tower height reflects file length. Static matches can include tests or documentation. Imports suggest possible effects, not proven failures. Dynamic URLs, indirect calls and unsupported imports may be missed. No project code runs.'
+}
+el('exportReport').onclick=()=>{
+ if(!result)return;
+ const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({repo:workspace.slug,commit:workspace.sha,coverage:workspace.status,method:'Static literal matches and inferred reverse imports. No tests executed.',change:result.kind,existing:result.needle,replacement:result.replacement,direct:Object.fromEntries(result.direct),possibleImports:Object.fromEntries(result.via),files:data},null,2)],{type:'application/json'}));a.href=u;a.download='api-impact.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)
+};
+
+function specChanges(a,b){
+ const edits=[];
+ for(const s of [a,b])if(!s?.paths||!(s.openapi||s.swagger))throw Error('Choose two OpenAPI JSON documents with paths.');
+ for(const [path,item] of Object.entries(a.paths)){
+  const target=b.paths[path];
+  if(!target){edits.push(['path',path,'Removed path '+path]);continue}
+  for(const verb of ['get','put','patch','post','delete','options','head','trace']){
+   const old=item[verb],next=target[verb];if(!old)continue;
+   const title=verb.toUpperCase()+' '+path;
+   if(!next)edits.push(['path',path,'Removed '+title]);
+   else if(JSON.stringify(old)!==JSON.stringify(next))edits.push(['path',path,'Operation changed · '+title])
+  }
+ }
+ const schemas=s=>s.components?.schemas||s.definitions||{};
+ for(const [name,s] of Object.entries(schemas(a))){
+  const n=schemas(b)[name];if(!n){edits.push(['field',name,'Removed schema '+name]);continue}
+  for(const [key,v] of Object.entries(s.properties||{})){
+   if(!Object.hasOwn(n.properties||{},key))edits.push(['field',key,'Removed field '+name+'.'+key]);
+   else if(v.type!==n.properties[key].type)edits.push(['field',key,'Type changed · '+name+'.'+key])
+  }
+  for(const k of n.required||[])if(!(s.required||[]).includes(k))edits.push(['field',k,'New requirement · '+name+'.'+k])
+ }
+ return edits
+}
+el('diffSpecs').onclick=async()=>{
+ let box=el('specResult');box.hidden=true;
+ try{
+ let specs=await Promise.all(['specA','specB'].map(async id=>{const f=el(id).files[0];if(!f||f.size>2097152)throw Error('Choose both JSON files, up to 2 MiB each.');return JSON.parse(await f.text())}));
+ let changes=specChanges(...specs);
+ el('specMsg').textContent=changes.length+' candidates. Checks removed paths, changed operations and top-level named schema fields. Confirm relevance manually. Field searches cover the entire scanned source.';
+ box.replaceChildren(new Option('Choose a change to trace',''),...changes.map((x,i)=>new Option(x[2],String(i))));box.hidden=!changes.length;
+ box.onchange=()=>{if(!box.value)return;let [kind,needle]=changes[Number(box.value)];el('kindChange').value=kind;configure();el('oldVal').value=needle;analyze()}
+ }catch(e){el('specMsg').textContent='Cannot compare files. '+e.message}
+};
+
 const real={"__init__.py":[456,["_migration.py","aliases.py","annotated_handlers.py","config.py","dataclasses.py","deprecated/class_validators.py","deprecated/config.py","deprecated/tools.py","errors.py","fields.py","functional_serializers.py","functional_validators.py","json_schema.py","main.py","networks.py","root_model.py","type_adapter.py","types.py","validate_call_decorator.py","version.py","warnings.py"]],"_internal/__init__.py":[0,[]],"_internal/_config.py":[386,["_internal/_schema_generation_shared.py","aliases.py","config.py","errors.py","fields.py","warnings.py"]],"_internal/_core_metadata.py":[97,["_internal/_schema_generation_shared.py","config.py","json_schema.py"]],"_internal/_core_utils.py":[174,["_internal/_repr.py","_internal/_typing_extra.py","dataclasses.py"]],"_internal/_dataclasses.py":[315,["_internal/_config.py","_internal/_decorators.py","_internal/_fields.py","_internal/_generate_schema.py","_internal/_generics.py","_internal/_mock_val_ser.py","_internal/_namespace_utils.py","_internal/_signature.py","_internal/_utils.py","config.py","errors.py","fields.py","plugin/_schema_validator.py","warnings.py"]],"_internal/_decorators.py":[873,["_internal/_config.py","_internal/_core_utils.py","_internal/_internal_dataclass.py","_internal/_namespace_utils.py","_internal/_typing_extra.py","_internal/_utils.py","errors.py","fields.py","functional_validators.py"]],"_internal/_decorators_v1.py":[174,["_internal/_utils.py","errors.py"]],"_internal/_discriminated_union.py":[494,["_internal/_core_metadata.py","_internal/_core_utils.py","errors.py","types.py"]],"_internal/_docs_extraction.py":[113,[]],"_internal/_fields.py":[729,["_internal/_config.py","_internal/_dataclasses.py","_internal/_decorators.py","_internal/_docs_extraction.py","_internal/_generics.py","_internal/_import_utils.py","_internal/_internal_dataclass.py","_internal/_namespace_utils.py","_internal/_repr.py","_internal/_typing_extra.py","_internal/_utils.py","aliases.py","errors.py","fields.py","main.py"]],"_internal/_forward_ref.py":[23,[]],"_internal/_generate_schema.py":[2934,["_internal/_config.py","_internal/_core_metadata.py","_internal/_core_utils.py","_internal/_dataclasses.py","_internal/_decorators.py","_internal/_discriminated_union.py","_internal/_docs_extraction.py","_internal/_fields.py","_internal/_forward_ref.py","_internal/_generics.py","_internal/_import_utils.py","_internal/_known_annotated_metadata.py","_internal/_mock_val_ser.py","_internal/_namespace_utils.py","_internal/_repr.py","_internal/_schema_gather.py","_internal/_schema_generation_shared.py","_internal/_serializers.py","_internal/_typing_extra.py","_internal/_utils.py","_internal/_validators.py","aliases.py","annotated_handlers.py","config.py","dataclasses.py","errors.py","fields.py","functional_validators.py","json_schema.py","main.py","types.py","version.py","warnings.py"]],"_internal/_generics.py":[530,["_internal/_core_utils.py","_internal/_forward_ref.py","_internal/_typing_extra.py","_internal/_utils.py","main.py"]],"_internal/_git.py":[27,[]],"_internal/_import_utils.py":[20,["fields.py"]],"_internal/_internal_dataclass.py":[7,[]],"_internal/_known_annotated_metadata.py":[403,["_internal/_fields.py","_internal/_import_utils.py","_internal/_validators.py"]],"_internal/_mock_val_ser.py":[228,["dataclasses.py","errors.py","main.py","plugin/_schema_validator.py","type_adapter.py"]],"_internal/_model_construction.py":[868,["_internal/_config.py","_internal/_decorators.py","_internal/_fields.py","_internal/_generate_schema.py","_internal/_generics.py","_internal/_import_utils.py","_internal/_mock_val_ser.py","_internal/_namespace_utils.py","_internal/_signature.py","_internal/_typing_extra.py","_internal/_utils.py","errors.py","fields.py","main.py","plugin/_schema_validator.py","root_model.py","warnings.py"]],"_internal/_namespace_utils.py":[293,[]],"_internal/_repr.py":[124,["_internal/_typing_extra.py"]],"_internal/_schema_gather.py":[212,[]],"_internal/_schema_generation_shared.py":[125,["_internal/_core_utils.py","_internal/_generate_schema.py","_internal/_namespace_utils.py","annotated_handlers.py","json_schema.py"]],"_internal/_serializers.py":[53,[]],"_internal/_signature.py":[189,["_internal/_typing_extra.py","_internal/_utils.py","config.py","fields.py"]],"_internal/_typing_extra.py":[785,["_internal/_namespace_utils.py","_internal/_utils.py","fields.py","version.py"]],"_internal/_utils.py":[446,["_internal/_import_utils.py","_internal/_repr.py","_internal/_typing_extra.py","main.py"]],"_internal/_validate_call.py":[141,["_internal/_config.py","_internal/_generate_schema.py","_internal/_namespace_utils.py","_internal/_typing_extra.py","config.py","plugin/_schema_validator.py"]],"_internal/_validators.py":[534,["_internal/_import_utils.py","errors.py"]],"_migration.py":[316,["_internal/_validators.py","errors.py","version.py","warnings.py"]],"alias_generators.py":[62,[]],"aliases.py":[135,["_internal/_internal_dataclass.py"]],"annotated_handlers.py":[122,["_internal/_namespace_utils.py","json_schema.py"]],"class_validators.py":[5,["_migration.py"]],"color.py":[604,["_internal/_repr.py","_internal/_schema_generation_shared.py","json_schema.py","warnings.py"]],"config.py":[1296,["_internal/_generate_schema.py","_internal/_utils.py","_migration.py","aliases.py","errors.py","fields.py","warnings.py"]],"dataclasses.py":[413,["_internal/_config.py","_internal/_dataclasses.py","_internal/_decorators.py","_internal/_mock_val_ser.py","_internal/_namespace_utils.py","_internal/_typing_extra.py","_internal/_utils.py","_migration.py","config.py","errors.py","fields.py"]],"datetime_parse.py":[5,["_migration.py"]],"decorator.py":[5,["_migration.py"]],"deprecated/__init__.py":[0,[]],"deprecated/class_validators.py":[256,["_internal/_decorators.py","_internal/_decorators_v1.py","errors.py","warnings.py"]],"deprecated/config.py":[72,["_internal/_config.py","warnings.py"]],"deprecated/copy_internals.py":[224,["_internal/_model_construction.py","_internal/_typing_extra.py","_internal/_utils.py"]],"deprecated/decorator.py":[284,["_internal/_config.py","_internal/_typing_extra.py","alias_generators.py","errors.py","functional_validators.py","main.py","warnings.py"]],"deprecated/json.py":[141,["_internal/_import_utils.py","color.py","networks.py","types.py","warnings.py"]],"deprecated/parse.py":[80,["warnings.py"]],"deprecated/tools.py":[103,["json_schema.py","type_adapter.py","warnings.py"]],"env_settings.py":[5,["_migration.py"]],"error_wrappers.py":[5,["_migration.py"]],"errors.py":[189,["_internal/_repr.py","_migration.py","version.py"]],"experimental/__init__.py":[1,[]],"experimental/arguments_schema.py":[44,["_internal/_config.py","_internal/_generate_schema.py","_internal/_namespace_utils.py"]],"experimental/missing_sentinel.py":[5,[]],"experimental/pipeline.py":[663,["_internal/_internal_dataclass.py"]],"fields.py":[1892,["_internal/_config.py","_internal/_decorators.py","_internal/_fields.py","_internal/_generics.py","_internal/_internal_dataclass.py","_internal/_namespace_utils.py","_internal/_repr.py","_internal/_typing_extra.py","_internal/_utils.py","aliases.py","config.py","errors.py","json_schema.py","types.py","warnings.py"]],"functional_serializers.py":[470,["_internal/_decorators.py","_internal/_internal_dataclass.py","annotated_handlers.py","errors.py"]],"functional_validators.py":[889,["_internal/_decorators.py","_internal/_generate_schema.py","_internal/_generics.py","_internal/_internal_dataclass.py","annotated_handlers.py","errors.py","version.py","warnings.py"]],"generics.py":[5,["_migration.py"]],"json.py":[5,["_migration.py"]],"json_schema.py":[2911,["_internal/_config.py","_internal/_core_metadata.py","_internal/_core_utils.py","_internal/_dataclasses.py","_internal/_decorators.py","_internal/_internal_dataclass.py","_internal/_mock_val_ser.py","_internal/_schema_generation_shared.py","_internal/_typing_extra.py","annotated_handlers.py","config.py","errors.py","main.py","type_adapter.py","warnings.py"]],"main.py":[1838,["_internal/_config.py","_internal/_decorators.py","_internal/_fields.py","_internal/_forward_ref.py","_internal/_generics.py","_internal/_mock_val_ser.py","_internal/_model_construction.py","_internal/_namespace_utils.py","_internal/_repr.py","_internal/_typing_extra.py","_internal/_utils.py","_migration.py","aliases.py","annotated_handlers.py","config.py","deprecated/copy_internals.py","deprecated/json.py","deprecated/parse.py","errors.py","fields.py","json_schema.py","plugin/_schema_validator.py"]],"mypy.py":[1412,["_internal/_fields.py","version.py"]],"networks.py":[1332,["_internal/_repr.py","_internal/_schema_generation_shared.py","_migration.py","annotated_handlers.py","errors.py","json_schema.py","type_adapter.py"]],"parse.py":[5,["_migration.py"]],"plugin/__init__.py":[193,["config.py"]],"plugin/_loader.py":[58,[]],"plugin/_schema_validator.py":[143,["plugin/_loader.py"]],"root_model.py":[157,["_internal/_model_construction.py","_internal/_repr.py","fields.py","main.py"]],"schema.py":[5,["_migration.py"]],"tools.py":[5,["_migration.py"]],"type_adapter.py":[801,["_internal/_config.py","_internal/_generate_schema.py","_internal/_mock_val_ser.py","_internal/_namespace_utils.py","_internal/_repr.py","_internal/_typing_extra.py","_internal/_utils.py","config.py","errors.py","json_schema.py","main.py","plugin/_schema_validator.py"]],"types.py":[3310,["_internal/_core_metadata.py","_internal/_discriminated_union.py","_internal/_fields.py","_internal/_internal_dataclass.py","_internal/_utils.py","_internal/_validators.py","_migration.py","annotated_handlers.py","errors.py","json_schema.py","warnings.py"]],"typing.py":[5,["_migration.py"]],"utils.py":[5,["_migration.py"]],"v1/__init__.py":[131,["v1/annotated_types.py","v1/class_validators.py","v1/config.py","v1/dataclasses.py","v1/decorator.py","v1/env_settings.py","v1/error_wrappers.py","v1/errors.py","v1/fields.py","v1/main.py","v1/networks.py","v1/parse.py","v1/tools.py","v1/types.py","v1/version.py"]],"v1/_hypothesis_plugin.py":[391,["v1/utils.py"]],"v1/annotated_types.py":[72,["v1/fields.py","v1/main.py","v1/typing.py"]],"v1/class_validators.py":[361,["v1/config.py","v1/errors.py","v1/fields.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/color.py":[494,["v1/errors.py","v1/typing.py","v1/utils.py"]],"v1/config.py":[191,["v1/fields.py","v1/main.py","v1/typing.py","v1/utils.py","v1/version.py"]],"v1/dataclasses.py":[500,["v1/class_validators.py","v1/config.py","v1/error_wrappers.py","v1/errors.py","v1/fields.py","v1/main.py","v1/typing.py","v1/utils.py"]],"v1/datetime_parse.py":[248,["v1/errors.py"]],"v1/decorator.py":[264,["v1/config.py","v1/errors.py","v1/main.py","v1/typing.py","v1/utils.py"]],"v1/env_settings.py":[350,["v1/config.py","v1/fields.py","v1/main.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/error_wrappers.py":[161,["v1/config.py","v1/json.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/errors.py":[646,["v1/typing.py"]],"v1/fields.py":[1253,["v1/class_validators.py","v1/config.py","v1/error_wrappers.py","v1/errors.py","v1/main.py","v1/schema.py","v1/types.py","v1/typing.py","v1/utils.py","v1/validators.py"]],"v1/generics.py":[400,["v1/class_validators.py","v1/fields.py","v1/main.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/json.py":[112,["v1/color.py","v1/main.py","v1/networks.py","v1/types.py"]],"v1/main.py":[1130,["v1/class_validators.py","v1/config.py","v1/error_wrappers.py","v1/errors.py","v1/fields.py","v1/json.py","v1/parse.py","v1/schema.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/mypy.py":[949,["v1/utils.py"]],"v1/networks.py":[747,["v1/config.py","v1/errors.py","v1/fields.py","v1/typing.py","v1/utils.py","v1/validators.py"]],"v1/parse.py":[66,["v1/types.py"]],"v1/schema.py":[1163,["v1/dataclasses.py","v1/fields.py","v1/json.py","v1/main.py","v1/networks.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/tools.py":[92,["v1/main.py","v1/parse.py","v1/types.py","v1/typing.py"]],"v1/types.py":[1205,["v1/dataclasses.py","v1/datetime_parse.py","v1/errors.py","v1/main.py","v1/typing.py","v1/utils.py","v1/validators.py"]],"v1/typing.py":[627,["v1/fields.py","v1/utils.py"]],"v1/utils.py":[807,["v1/config.py","v1/dataclasses.py","v1/errors.py","v1/fields.py","v1/main.py","v1/typing.py","v1/version.py"]],"v1/validators.py":[768,["v1/annotated_types.py","v1/config.py","v1/dataclasses.py","v1/datetime_parse.py","v1/errors.py","v1/fields.py","v1/types.py","v1/typing.py","v1/utils.py"]],"v1/version.py":[38,[]],"validate_call_decorator.py":[116,["_internal/_generate_schema.py","_internal/_typing_extra.py","_internal/_validate_call.py","config.py","errors.py"]],"validators.py":[5,["_migration.py"]],"version.py":[113,["_internal/_git.py"]],"warnings.py":[122,["version.py"]]};
 const sample={'client.py':[12,['payload.py','settings.py']],'payload.py':[22,[]],'settings.py':[6,[]],'checkout.py':[36,['client.py','pricing.py']],'signup.py':[19,['client.py']],'sync.py':[24,['client.py','users.py']],'users.py':[28,['payload.py']],'orders.py':[19,['pricing.py','users.py']],'pricing.py':[16,[]],'notifications.py':[27,['users.py']],'reports.py':[15,['users.py','orders.py']],'test_client.py':[33,['client.py']],'test_users.py':[21,['users.py']],'test_orders.py':[26,['orders.py']],'test_payload.py':[16,['payload.py']],'test_signup.py':[14,['signup.py']]};
 let data,keys,sel,impact,focus=false,flat=false,inc=true,yaw=-.56,pitch=.62,z=1,w,h,polys=[],hover='',drag,positions;
-const incoming=k=>keys.filter(i=>data[i][1].includes(k)),out=k=>data[k][1];
-const color=k=>k===sel?'#ff936f':incoming(sel).includes(k)?'#48debf':out(sel).includes(k)?'#ac95ff':'#5079a5';
+const incoming=k=>custom?backlinks.get(k):keys.filter(i=>data[i][1].includes(k)),out=k=>data[k][1];
+const color=k=>custom&&result?k===sel?'#ffffff':result.direct.has(k)?'#ff936f':result.via.has(k)?'#ffd189':'#5079a5':k===sel?'#ff936f':incoming(sel).includes(k)?'#48debf':out(sel).includes(k)?'#ac95ff':'#5079a5';
 function pressed(id,v){el(id).setAttribute('aria-pressed',!!v)}
 function list(){let names=keys.filter(k=>k.toLowerCase().includes(el('search').value.toLowerCase()));el('file').replaceChildren(...names.map(k=>new Option(k,k)));if(names.length===1&&names[0]!==sel)el('file').insertBefore(new Option('Select match…','',true,true),el('file').firstChild);if(!names.length)el('file').add(new Option('No matching files',''));if(names.includes(sel))el('file').value=sel}
 function pick(k){if(!k)return;sel=k;el('search').value='';list();inc=!!incoming(sel).length;info()}
 function info(){
 const a=incoming(sel),b=out(sel);
-el('info').innerHTML='<h2>'+sel+'</h2><p>'+(impact?(sel==='client.py'?'Only this example request needs the new customer_id key. Follow its callers to plan regression tests.':sel==='payload.py'?'Both users.py and client.py use this helper. A global rename could break the other caller.':a.includes('client.py')?'The client depends on this module. Check its purpose before changing it.':b.includes('client.py')?'This module imports the customer client. Check that it still works after the patch.':'This file has no direct import link to client.py. Indirect effects are still possible.'):data[sel][0].toLocaleString()+' lines · '+a.length+' direct importers<br>'+ (a.length?'Review these importers if you change this module’s public interface.':'No direct importers found in this snapshot.'))+'</p>';
+if(custom)repoInfo();else el('info').innerHTML='<h2>'+sel+'</h2><p>'+(impact?(sel==='client.py'?'Only this example request needs the new customer_id key. Follow its callers to plan regression tests.':sel==='payload.py'?'Both users.py and client.py use this helper. A global rename could break the other caller.':a.includes('client.py')?'The client depends on this module. Check its purpose before changing it.':b.includes('client.py')?'This module imports the customer client. Check that it still works after the patch.':'This file has no direct import link to client.py. Indirect effects are still possible.'):data[sel][0].toLocaleString()+' lines · '+a.length+' direct importers<br>'+ (a.length?'Review these importers if you change this module’s public interface.':'No direct importers found in this snapshot.'))+'</p>';
 el('incoming').textContent='Imported by '+a.length;el('outgoing').textContent='Imports '+b.length;
 pressed('incoming',inc);pressed('outgoing',!inc);
 el('rel').replaceChildren(...(inc?a:b).map(k=>{let l=document.createElement('button');l.textContent=k;l.onclick=()=>pick(k);return l}));
 if(!el('rel').children.length)el('rel').textContent='No direct links in this direction.';
-el('rel').scrollTop=0;el('next').textContent=impact?'Review customer patch →':'Trace an API change →';el('next').href=impact?'#audit':'#impact';
+el('rel').scrollTop=0;if(!custom){el('proof').textContent='';el('next').removeAttribute('target');el('next').textContent=impact?'Review customer patch →':'Trace an API change →';el('next').href=impact?'#audit':'#impact';
 el('context').innerHTML=impact?'<b>Why this matters</b> &nbsp; The customer endpoint changed from user_id to customer_id. Edit the outgoing JSON in client.py. Other modules still use user_id internally. This 16-file teaching model illustrates the change. The audit uses a separate recorded fixture.':'<b>Reading the map</b> &nbsp; Each tower represents a Python file. Taller towers contain more lines. Curves show direct imports involving the selected file. Static imports include type hints and can miss dynamic calls. &nbsp; <a target="_blank" rel="noopener" href="https://github.com/pydantic/pydantic/blob/v2.13.4/pydantic/'+sel+'">View source ↗</a>';
-draw()}
+}draw()}
 function draw(){
 if(!w||!data)return;
-const n=impact?4:11, size=Math.min(w*.87,h*1.06)/(n*1.32)*z;
+const n=custom?Math.max(4,Math.ceil(Math.sqrt(keys.length))):impact?4:11, size=Math.min(w*.87,h*1.06)/(n*1.32)*z;
 const cos=Math.cos(yaw),sin=Math.sin(yaw),tilt=Math.sin(pitch),up=Math.cos(pitch);
 function project(x,y,v){return [w/2+size*(flat?x:x*cos-y*sin),h*(flat?.5:.59)+size*(flat?y:tilt*(x*sin+y*cos)-v*up)]}
 function poly(pts,fill,stroke){g.beginPath();pts.forEach(([x,y])=>g.lineTo(x,y));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.stroke()}}
 g.clearRect(0,0,w,h);g.lineWidth=.75;polys=[];
 for(let i=-18;i<=18;i++){poly([project(-18,i,0),project(18,i,0)],null,'#23364a');poly([project(i,-18,0),project(i,18,0)],null,'#23364a')}
-const order=keys.slice();let mid=Math.floor(keys.length/2);let j=order.indexOf(impact?'client.py':'main.py');[order[j],order[mid]]=[order[mid],order[j]];
-let points={};let blocks=order.map((k,i)=>{let x=i%n-(n-1)/2,y=Math.floor(i/n)-(Math.ceil(keys.length/n)-1)/2;
-if(!impact){x+=(Math.floor(i%n/4)-1)*.48;y+=(Math.floor(i/n/4)-1)*.48}
-let v=.28+Math.sqrt(data[k][0])*(impact?.22:.043);if(k===sel)v=Math.max(v,1.65);
+const order=keys.slice();let mid=Math.floor(keys.length/2);let j=custom?mid:order.indexOf(impact?'client.py':'main.py');[order[j],order[mid]]=[order[mid],order[j]];
+let points=Object.create(null);let blocks=order.map((k,i)=>{let x=i%n-(n-1)/2,y=Math.floor(i/n)-(Math.ceil(keys.length/n)-1)/2;
+if(!impact&&(!custom||n>8)){x+=(Math.floor(i%n/4)-1)*.48;y+=(Math.floor(i/n/4)-1)*.48}
+let v=.28+Math.min(2.6,Math.sqrt(data[k][0])*(impact?.22:.043));if(k===sel)v=Math.max(v,1.65);
 points[k]=project(x,y,v);return {x,y,k,v,depth:x*sin+y*cos}}).sort((a,b)=>a.depth-b.depth);
 const near=[sel,...incoming(sel),...out(sel)];
 for(let {x,y,k,v} of blocks){
-let c=color(k);if(focus&&!near.includes(k))continue;
+let c=color(k);if(focus&&!near.includes(k)&&!(custom&&result&&(result.direct.has(k)||result.via.has(k))))continue;
 let coords=[[-.36,-.36],[.36,-.36],[.36,.36],[-.36,.36]];
 let base=coords.map(([a,b])=>project(x+a,y+b,0)),top=coords.map(([a,b])=>project(x+a,y+b,v));
 let mark=hover===k||sel===k?'#fff':c;
@@ -224,16 +431,16 @@ el('city').onclick=()=>{flat=false;view()};el('flat').onclick=()=>{flat=true;vie
 function reset(){yaw=-.56;pitch=.62;focus=flat=false;z=1;view()}
 el('reset').onclick=reset;el('file').onchange=e=>pick(e.target.value);el('search').oninput=list;el('search').onkeydown=e=>{if(e.key==='Enter')pick(el('file').value||el('file').options[1]?.value)};
 el('incoming').onclick=()=>{inc=true;info()};el('outgoing').onclick=()=>{inc=false;info()};
-el('project').onchange=e=>location.hash=e.target.value;
+document.querySelector('aside a[href="#explore"]').onclick=e=>{if(workspace){e.preventDefault();location.hash='repo'}};document.querySelector('aside a[href="#impact"]').onclick=e=>{if(workspace){e.preventDefault();location.hash='repo';el('analysis').scrollIntoView();el('oldVal').focus()}};el('project').onchange=e=>location.hash=e.target.value;
 function route(){
-let key=location.hash.slice(1);if(!['explore','impact','audit','guide'].includes(key))key='explore';
-document.querySelectorAll('aside a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+key);if(a.hash==='#'+key)el('crumb').textContent=a.textContent});
+let key=location.hash.slice(1);if(key==='repo'&&!workspace)key='explore';if(!['explore','impact','audit','guide','repo'].includes(key))key='explore';
+document.querySelectorAll('aside a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+(key==='repo'?'explore':key));if(a.hash==='#'+(key==='repo'?'explore':key))el('crumb').textContent=a.textContent});
 el('audit').hidden=key!=='audit';el('guide').hidden=key!=='guide';el('explorer').hidden=['audit','guide'].includes(key);
-if(!el('explorer').hidden){impact=key==='impact';data=impact?sample:real;keys=Object.keys(data);el('project').value=key;
+if(!el('explorer').hidden){custom=key==='repo';impact=key==='impact';el('analysis').hidden=!custom;data=custom?workspace.graph:impact?sample:real;if(custom){backlinks=new Map(Object.keys(data).map(k=>[k,[]]));for(const [f,[,links]] of Object.entries(data))for(let l of links)backlinks.get(l).push(f)}keys=Object.keys(data);el('project').value=key;
 el('heading').textContent=impact?'Impact of POST /customers':'3D codebase explorer';
 el('desc').textContent=impact?'Trace the change through a simulated customer service.':'Pydantic 2.13.4  /  '+keys.length+' Python files  /  '+Object.values(data).reduce((s,v)=>s+v[1].length,0)+' internal import links';
 document.querySelector('.legend').innerHTML=['Selected file','Imports selected','Used by selected','Other files'].map((t,i)=>'<span><i style="background:'+['#ff936f','#48debf','#ac95ff','#5079a5'][i]+'"></i>'+t+'</span>').join('');
-hover='';pick(impact?'client.py':'main.py');reset();resize()}
+if(custom){el('desc').textContent=workspace.slug+' / '+keys.length+' files / '+Object.values(data).reduce((a,v)=>a+v[1].length,0)+' inferred import links';display()}hover='';pick(custom?workspace.initial:impact?'client.py':'main.py');reset();resize()}
 window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);route();
 el('local').onclick=()=>{location.hash='audit';el('own').click()};
@@ -307,7 +514,7 @@ async function show(key, bundle, current) {
 function select(key) {
   const current = clear();
   for (const button of document.querySelectorAll("[data-case]")) button.setAttribute("aria-pressed", button.dataset.case === key);
-  $("form").hidden = key !== "own";
+  $("form.upload").hidden = key !== "own";
   if (key === "own") return;
   const bundle = {...(examples[key] ?? examples.verified)};
   if (key === "changed") bundle.patch = bundle.patch.replace("customer_id", "account_id");
@@ -315,8 +522,8 @@ function select(key) {
   return show(key, bundle, current);
 }
 for (const button of document.querySelectorAll("[data-case]")) button.onclick = () => select(button.dataset.case);
-$("form").oninput = clear;
-$("form").onsubmit = async event => {
+$("form.upload").oninput = clear;
+$("form.upload").onsubmit = async event => {
   event.preventDefault();
   const current = clear();
   try {
