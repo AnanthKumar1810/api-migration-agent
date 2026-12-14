@@ -71,16 +71,7 @@ $('studioWork').innerHTML=`<div class="intro"><div><h1 id="flowTitle"></h1><p id
 <div><div class="paper"><div class="bar"><h2>Explore Pydantic</h2><span class="tag">Code city</span></div><a href="#explore" aria-label="Explore Pydantic map"><canvas id="mini" width="840" height="414"></canvas></a><div class="metrics">${[[105,'Python files'],[485,'Import links'],[Object.values(real).reduce((s,a)=>s+a[0],0).toLocaleString(),'Source lines']].map(([n,l])=>'<div><strong>'+n+'</strong><small>'+l+'</small></div>').join('')}</div><div class="foot"><a href="#explore">Open interactive city →</a></div></div>
 <div class="paper"><h3>Guided examples</h3>${['Shared invoice helper','Request field rename','Nested response mapping'].map((x,i)=>'<button class="item" data-demo="'+i+'">'+x+'<span>→</span></button>').join('')}<small>Examples replace the current inputs.</small></div>
 <div class="paper"><h3>Already have a patch?</h3><p>Check a Migration Studio export against its approval and recorded tests.</p><a href="#audit">Open agent review →</a></div></div></div><div id="resultsStudio"></div>`;
-function thumbnail(){
- const node=$('mini'),c=node.getContext('2d');
- const model=Object.entries(real).map(([k,[lines]],i)=>({x:i%11,y:Math.floor(i/11),lines,k})).sort((a,b)=>a.x+a.y-b.x-b.y);
- function face(x,y,pts,color){c.fillStyle=color;c.beginPath();for(let [a,b] of pts)c.lineTo(x+a,y+b);c.closePath();c.fill()}
- for(let {x,y,lines,k} of model){
- const a=402+(x-y)*34,b=98+(x+y)*15,v=12+Math.sqrt(lines)*1.32;
- const colors=k.startsWith('_internal')?['#efa759','#ba7035','#db873f']:k.startsWith('deprecated')?['#bfa8fd','#7059ad','#977dd9']:x<5?['#65dec8','#258e89','#39b7ac']:['#79c9fc','#337cad','#4a9dd6'];
- face(a,b,[[0,0],[-29,-13],[-29,-13-v],[0,-v]],colors[1]);face(a,b,[[0,0],[29,-13],[29,-13-v],[0,-v]],colors[2]);face(a,b,[[0,-v],[-29,-13-v],[0,-26-v],[29,-13-v]],colors[0])
- }
-}
+function thumbnail(){const node=$('mini');renderCity(node.getContext('2d'),node.width,node.height,real,'main.py',{mini:true})}
 function go(i){
  stage=i;notice();$('inputs').hidden=i!==0;$('flowTitle').textContent=titles[i];$('flowDesc').textContent=descs[i];$('backStep').hidden=$('startOver').hidden=!i;$('invoiceTry').hidden=!!i;$('backStep').textContent='← '+tasks[i-1];
  $('rail').innerHTML=tasks.map((t,j)=>'<button data-stage="'+j+'" '+(j>=i?'disabled':'')+' class="'+(j<=i?'done':'')+'"><span>'+(j<i?'✓':j+1)+'</span>'+t+'</button>').join('<i></i>');
